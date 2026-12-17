@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# local data (PostgreSQL, storage, mail) and secrets
+.data/
+.env
+.env.*
+!.env.example
+
+# agent plans (local only)
+prompts/
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db
