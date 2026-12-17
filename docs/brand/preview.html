@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand preview: 231Cloud</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-ink-900:#14182B;--color-ink-700:#2B3048;
+  --color-laterite-50:#FBEFE6;--color-laterite-500:#D9541E;--color-laterite-600:#B93E14;--color-laterite-700:#94310F;
+  --color-palm-50:#E6F2EC;--color-palm-700:#0E6B4F;--color-sunrise-400:#F2B705;
+  --color-sand-50:#FBF6EF;--color-stone-200:#E8E2D8;--color-stone-500:#8A8275;--color-stone-600:#6B6459;
+  --success:#157F3D;--warning:#B45309;--danger:#B42318;--info:#1D5FBF;
+  --bg:var(--color-sand-50);--surface:#fff;--surface-raised:#fff;--text:var(--color-ink-900);--text-muted:var(--color-stone-600);
+  --border:var(--color-stone-200);--border-field:var(--color-stone-500);
+  --primary:var(--color-laterite-600);--primary-hover:var(--color-laterite-700);--on-primary:#fff;
+  --secondary:var(--color-palm-700);--secondary-tint:var(--color-palm-50);--accent:var(--color-sunrise-400);--focus:var(--color-laterite-600);
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;
+  --shadow-1:0 1px 2px rgba(20,24,43,.08);--shadow-2:0 6px 20px rgba(20,24,43,.12);
+}
+[data-theme="dark"]{
+  --bg:#0E1120;--surface:#171B2E;--surface-raised:#1F2439;--text:#ECEAF4;--text-muted:#A8AABD;
+  --border:#2A2F45;--border-field:#6B6F86;--primary:#F07A45;--primary-hover:#F59466;--on-primary:#0E1120;
+  --secondary:#3CC59A;--secondary-tint:#163A30;--accent:#F5C84C;--focus:#F07A45;--shadow-1:none;--shadow-2:0 6px 20px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font-body)}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h1{font-size:3rem;font-weight:800} h2{font-size:1.875rem;font-weight:700;margin-top:8px} h3{font-size:1.25rem;font-weight:700}
+p{margin:0 0 12px} .muted{color:var(--text-muted)} small{font-size:.75rem}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+header.top .brand{display:flex;align-items:center;gap:10px;font:800 1.25rem var(--font-display)}
+header.top nav{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header.top nav a{color:var(--text);text-decoration:none;font-size:.875rem}
+section{padding:48px 0;border-bottom:1px solid var(--border)}
+.note{background:var(--color-laterite-50);color:var(--color-ink-900);border-radius:var(--radius-md);padding:12px 16px;font-size:.875rem}
+[data-theme="dark"] .note{background:#2A1C17;color:var(--text)}
+.grid{display:grid;gap:16px} .g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))} .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))} .g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--radius-sm);font:600 1rem var(--font-body);border:1px solid transparent;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--focus)}
+.btn-primary{background:var(--primary);color:var(--on-primary)} .btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border-field)}
+.btn-ghost{background:transparent;color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{height:36px;padding:0 12px;font-size:.875rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label{font-weight:600;font-size:.875rem}
+.control{display:flex;align-items:center;height:44px;border:1px solid var(--border-field);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden}
+.control span{padding:0 10px;color:var(--text-muted);border-right:1px solid var(--border);height:100%;display:flex;align-items:center;font-size:.875rem}
+.control input,.control select{flex:1;height:100%;border:0;background:transparent;color:var(--text);font:1rem var(--font-body);padding:0 12px}
+.control.err{border-color:var(--danger)} .hint{font-size:.8125rem;color:var(--text-muted)} .error{font-size:.8125rem;color:var(--danger)}
+[data-theme="dark"] .error{color:#FF8A7A}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600}
+.b-live{background:var(--secondary-tint);color:var(--secondary)} .b-draft{background:var(--color-stone-200);color:var(--color-ink-900)}
+.b-build{background:var(--color-sunrise-400);color:var(--color-ink-900)} .b-fail{background:#FBE3E0;color:var(--danger)} .b-susp{background:var(--color-ink-900);color:#fff}
+[data-theme="dark"] .b-susp{background:#ECEAF4;color:#0E1120} [data-theme="dark"] .b-fail{background:#3A1C1A;color:#FF8A7A}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sw{border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);background:var(--surface)}
+.sw .chip{height:72px;display:flex;align-items:flex-end;padding:8px;font-size:.75rem;font-weight:600}
+.sw .meta{padding:10px 12px;font-size:.8125rem} .sw code{font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)}
+.logo-tile{display:flex;align-items:center;justify-content:center;height:160px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface)}
+.names td,.names th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;font-size:.9375rem}
+.price{font:800 2.25rem var(--font-display)} .price small{font:400 .875rem var(--font-body);color:var(--text-muted)}
+.plan ul{padding-left:18px;margin:12px 0 20px} .plan li{margin:4px 0;font-size:.9375rem}
+.plan.featured{border:2px solid var(--primary)}
+.hero{background:var(--color-ink-900);color:#ECEAF4;border-radius:var(--radius-lg);padding:48px 32px;position:relative;overflow:hidden}
+.hero h1{color:#fff;max-width:14ch} .hero p{max-width:52ch;color:#C9CADB}
+.hero .sun{position:absolute;right:-60px;bottom:-110px;width:280px;height:280px;border-radius:50%;background:var(--color-sunrise-400);opacity:.95}
+.hero .horizon{position:absolute;left:0;right:0;bottom:56px;height:4px;background:var(--color-laterite-500)}
+.hero .btn-primary{background:#F07A45;color:#0E1120} .hero .btn-secondary{background:transparent;color:#fff;border-color:#6B6F86}
+.editor{background:#14182B;color:#ECEAF4;border-radius:var(--radius-md);overflow:hidden;font:14px/1.6 var(--font-mono)}
+.editor .tabs{display:flex;gap:2px;background:#0E1120;padding:6px 6px 0} .editor .tabs b{padding:6px 12px;border-radius:6px 6px 0 0;font-weight:400;font-size:.8125rem;color:#A8AABD}
+.editor .tabs b.on{background:#14182B;color:#fff} .editor pre{margin:0;padding:16px;overflow:auto}
+.k{color:#F07A45}.s{color:#3CC59A}.a{color:#F5C84C}
+.url{font:700 1.25rem var(--font-mono);color:var(--primary);word-break:break-all}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.domain-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.domain-row .name{font-weight:600;flex:1} .ok{color:var(--success)} [data-theme="dark"] .ok{color:#3CC59A}
+.skel{background:linear-gradient(90deg,var(--border),var(--surface-raised),var(--border));background-size:200% 100%;border-radius:6px;height:14px;margin:8px 0;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}} @media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.wa{background:#E7F5E9;color:#14182B;border-radius:12px 12px 12px 2px;padding:10px 12px;max-width:320px;font-size:.9375rem}
+.badge-free{position:relative;display:inline-flex;align-items:center;gap:6px;background:#14182B;color:#fff;border-radius:999px;padding:4px 10px 4px 4px;font:600 .75rem var(--font-body)}
+.social{aspect-ratio:1/1;background:var(--color-sunrise-400);color:#14182B;border-radius:var(--radius-md);padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.social h3{font-size:1.75rem;line-height:1.1}
+.receipt{font-size:.875rem} .receipt table{width:100%;border-collapse:collapse} .receipt td{padding:6px 0;border-bottom:1px solid var(--border)} .receipt td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.toggle{border:1px solid var(--border-field);background:var(--surface);color:var(--text);border-radius:999px;height:36px;padding:0 14px;font:600 .875rem var(--font-body);cursor:pointer}
+@media (max-width:640px){h1{font-size:2.25rem}.hero{padding:32px 20px}section{padding:32px 0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#14182B"/><circle cx="23" cy="11.5" r="5" fill="#F2B705"/><g fill="#FBF6EF"><circle cx="11" cy="18" r="5"/><circle cx="16.5" cy="17" r="6.5"/><circle cx="22" cy="19.5" r="4"/><rect x="6" y="17.5" width="20" height="6" rx="3"/></g><path d="M8 27 H24" stroke="#D9541E" stroke-width="2.5" stroke-linecap="round"/></svg><span><span style="color:var(--primary)">231</span>Cloud</span></div>
+  <nav aria-label="Sections"><a href="#names">Name</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#apps">Examples</a>
+  <button class="toggle" id="theme" type="button" aria-pressed="false">Dark theme</button></nav>
+</div></header>
+
+<main class="wrap">
+<section>
+  <p class="note"><strong>Name decided: 231Cloud (17 Dec 2026).</strong> Logo, colours and prices below are proposals. The name and the example addresses are not yet checked for trademarks or domains. Prices are the README's hypotheses and don't yet reflect the cost model. Spec: <code>docs/BRAND_GUIDELINES.md</code>.</p>
+  <div class="hero" style="margin-top:24px">
+    <div class="sun" aria-hidden="true"></div><div class="horizon" aria-hidden="true"></div>
+    <p style="color:#F5C84C;font-weight:600;margin-bottom:8px">Websites for Liberia</p>
+    <h1>Build with AI. Publish in seconds. Pay in LRD.</h1>
+    <p>Describe your business or paste your code. Your site goes live on a free address in seconds. Buy a domain and pay with Orange Money or MTN MoMo.</p>
+    <div class="row" style="margin-top:20px;position:relative"><a class="btn btn-primary" href="#apps">Start a free site</a><a class="btn btn-secondary" href="#components">See prices</a></div>
+  </div>
+</section>
+
+<section id="names">
+  <h2>Name: 231Cloud</h2>
+  <p>Decided by the owner on 17 Dec 2026. <strong>+231</strong> is Liberia's calling code: local without a flag.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Write it</h3><p><strong>231Cloud</strong>: one word, digits first, capital C.</p><p class="muted">Not "231 Cloud", "231cloud" or "231-Cloud" in text. Lowercase only in domains and handles.</p></div>
+    <div class="card"><h3>Say it</h3><p>"Two-three-one cloud."</p><p class="muted">On radio and video, spell the address: "two-three-one cloud dot online".</p></div>
+    <div class="card"><h3>Domain</h3><p><strong>231cloud.online</strong> (bought 17 Dec 2026).</p><p class="muted">Customer sites: name.site.231cloud.online. Still to do: free trademark searches and social handles.</p></div>
+  </div>
+</section>
+
+<section id="logo">
+  <h2>Logo concepts</h2>
+  <div class="grid g3">
+    <div><div class="logo-tile"><img src="logo/concept-a-cloud-sunrise.svg" width="112" height="112" alt="Concept A: a sand-coloured cloud with three bumps rising 2-3-1, the yellow sun behind it and a laterite horizon, on an ink tile"></div><h3 style="margin-top:12px">A. Cloud at sunrise ★</h3><p class="muted">Bumps rise 2-3-1, a nod to +231. Reads at 16 px.</p></div>
+    <div><div class="logo-tile"><img src="logo/concept-b-sunrise-page.svg" width="112" height="112" alt="Concept B: a page with a folded corner and a yellow sun rising over a laterite horizon"></div><h3 style="margin-top:12px">B. Sunrise page</h3><p class="muted">Your site comes up with the day.</p></div>
+    <div><div class="logo-tile"><img src="logo/concept-c-wordmark.svg" width="240" alt="Concept C: 231Cloud wordmark, 231 in laterite and Cloud in ink"></div><h3 style="margin-top:12px">C. Wordmark</h3><p class="muted">Bricolage Grotesque 800. Pairs with A or B.</p></div>
+  </div>
+  <div class="row" style="margin-top:16px"><span class="muted">Favicon sizes:</span>
+    <img src="logo/favicon.svg" width="16" height="16" alt="favicon 16px"><img src="logo/favicon.svg" width="32" height="32" alt="favicon 32px"><img src="logo/favicon.svg" width="48" height="48" alt="favicon 48px"><img src="logo/favicon.svg" width="64" height="64" alt="favicon 64px">
+  </div>
+</section>
+
+<section id="colour">
+  <h2>Colour</h2>
+  <p class="muted">Laterite, palm, sunrise and ink: Liberian daylight, not the flag.</p>
+  <div class="grid g5">
+    <div class="sw"><div class="chip" style="background:#14182B;color:#fff">17.6 : 1</div><div class="meta"><strong>Ink 900</strong><br><code>#14182B</code></div></div>
+    <div class="sw"><div class="chip" style="background:#B93E14;color:#fff">5.6 : 1</div><div class="meta"><strong>Laterite 600</strong> primary<br><code>#B93E14</code></div></div>
+    <div class="sw"><div class="chip" style="background:#D9541E;color:#fff">large/art only</div><div class="meta"><strong>Laterite 500</strong><br><code>#D9541E</code></div></div>
+    <div class="sw"><div class="chip" style="background:#0E6B4F;color:#fff">6.5 : 1</div><div class="meta"><strong>Palm 700</strong> secondary<br><code>#0E6B4F</code></div></div>
+    <div class="sw"><div class="chip" style="background:#F2B705;color:#14182B">ink text 9.7 : 1</div><div class="meta"><strong>Sunrise 400</strong> accent<br><code>#F2B705</code></div></div>
+    <div class="sw"><div class="chip" style="background:#FBF6EF;color:#14182B">page bg</div><div class="meta"><strong>Sand 50</strong><br><code>#FBF6EF</code></div></div>
+    <div class="sw"><div class="chip" style="background:#E8E2D8;color:#14182B">dividers</div><div class="meta"><strong>Stone 200</strong><br><code>#E8E2D8</code></div></div>
+    <div class="sw"><div class="chip" style="background:#8A8275;color:#fff">field borders</div><div class="meta"><strong>Stone 500</strong><br><code>#8A8275</code></div></div>
+    <div class="sw"><div class="chip" style="background:#6B6459;color:#fff">muted text</div><div class="meta"><strong>Stone 600</strong><br><code>#6B6459</code></div></div>
+    <div class="sw"><div class="chip" style="background:linear-gradient(90deg,#157F3D 25%,#B45309 25% 50%,#B42318 50% 75%,#1D5FBF 75%);color:#fff">status</div><div class="meta"><strong>Success · Warning · Danger · Info</strong><br><code>#157F3D #B45309 #B42318 #1D5FBF</code></div></div>
+  </div>
+  <h3 style="margin-top:24px">Dark theme</h3>
+  <div class="grid g5">
+    <div class="sw"><div class="chip" style="background:#0E1120;color:#ECEAF4">bg</div><div class="meta"><code>#0E1120</code></div></div>
+    <div class="sw"><div class="chip" style="background:#171B2E;color:#ECEAF4">surface 14.3 : 1</div><div class="meta"><code>#171B2E</code></div></div>
+    <div class="sw"><div class="chip" style="background:#F07A45;color:#0E1120">primary 6.8 : 1</div><div class="meta"><code>#F07A45</code></div></div>
+    <div class="sw"><div class="chip" style="background:#3CC59A;color:#0E1120">secondary</div><div class="meta"><code>#3CC59A</code></div></div>
+    <div class="sw"><div class="chip" style="background:#F5C84C;color:#0E1120">accent</div><div class="meta"><code>#F5C84C</code></div></div>
+  </div>
+</section>
+
+<section id="type">
+  <h2>Typography</h2>
+  <div class="grid g2">
+    <div class="card"><p class="muted"><small>Display: Bricolage Grotesque 800 / 700</small></p>
+      <p style="font:800 3rem/1.1 var(--font-display);margin:0">Your site is live.</p>
+      <p style="font:700 1.5rem/1.2 var(--font-display)">Pay L$500 with mobile money</p></div>
+    <div class="card"><p class="muted"><small>Body: system font, 16 px / 1.55 (no download)</small></p>
+      <p>Paste your HTML, press Publish, and share the link on WhatsApp. Your site stays online while your plan is active, and you can download your files any time.</p>
+      <p style="font-family:var(--font-mono);font-size:.875rem" class="muted">mama-fatus-cookshop.site.231cloud.online</p></div>
+  </div>
+</section>
+
+<section id="components">
+  <h2>Components</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Buttons</h3>
+      <div class="row"><button class="btn btn-primary">Publish site</button><button class="btn btn-secondary">Preview</button><button class="btn btn-ghost">Export ZIP</button><button class="btn btn-danger btn-sm">Unpublish</button><button class="btn btn-primary" disabled>Publishing…</button></div>
+      <h3 style="margin-top:24px">Status badges</h3>
+      <div class="row"><span class="badge b-live"><span class="dot"></span>Live</span><span class="badge b-draft">Draft</span><span class="badge b-build">Building</span><span class="badge b-fail">Failed</span><span class="badge b-susp">Suspended</span></div>
+    </div>
+    <div class="card">
+      <h3>Form fields</h3>
+      <div class="field"><label for="slug">Site address</label><div class="control"><input id="slug" value="mama-fatus-cookshop"><span style="border-right:0;border-left:1px solid var(--border)">.site.231cloud.online</span></div><span class="hint">Letters, numbers and dashes. You can change it later.</span></div>
+      <div class="field"><label for="ph">WhatsApp number</label><div class="control err"><span>+231</span><input id="ph" value="77 00" aria-invalid="true" aria-describedby="ph-e"></div><span class="error" id="ph-e">Enter a full number, like 77 000 0000.</span></div>
+      <div class="field" style="margin:0"><label for="amt">Amount</label><div class="control"><span>L$</span><input id="amt" value="1,500" inputmode="numeric"></div></div>
+    </div>
+  </div>
+  <h3 style="margin-top:32px">Pricing cards <span class="badge b-build">Hypothesis, not approved</span></h3>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card plan"><h3>Free</h3><div class="price">L$0</div><ul><li>1 site on a free address</li><li>Paste, upload or AI (small allowance)</li><li>"Made with" badge</li></ul><a class="btn btn-secondary" style="width:100%" href="#apps">Start free</a></div>
+    <div class="card plan featured"><h3>Starter</h3><div class="price">L$500 <small>/ month, prepaid</small></div><ul><li>3 sites</li><li>Connect your own domain</li><li>More AI requests</li></ul><a class="btn btn-primary" style="width:100%" href="#apps">Pay L$500</a></div>
+    <div class="card plan"><h3>Pro</h3><div class="price">L$1,500 <small>/ month, prepaid</small></div><ul><li>10 sites</li><li>Deployment history</li><li>Priority WhatsApp support</li></ul><a class="btn btn-secondary" style="width:100%" href="#apps">Pay L$1,500</a></div>
+  </div>
+</section>
+
+<section id="apps">
+  <h2>Example applications</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+    <div class="card">
+      <span class="badge b-live"><span class="dot"></span>Live</span>
+      <h3 style="margin-top:12px">Your site is live</h3>
+      <p class="url">https://mama-fatus-cookshop.site.231cloud.online</p>
+      <div class="row"><button class="btn btn-primary btn-sm">Copy link</button><button class="btn btn-secondary btn-sm">Share on WhatsApp</button><button class="btn btn-ghost btn-sm">Open</button></div>
+    </div>
+    <div class="editor" aria-label="Code editor example">
+      <div class="tabs"><b class="on">index.html</b><b>style.css</b><b>menu.js</b></div>
+<pre><span class="k">&lt;h1&gt;</span>Mama Fatu's Cookshop<span class="k">&lt;/h1&gt;</span>
+<span class="k">&lt;p&gt;</span>Pepper soup <span class="a">L$350</span> · Jollof <span class="a">L$400</span><span class="k">&lt;/p&gt;</span>
+<span class="k">&lt;a</span> <span class="s">href</span>=<span class="a">"https://wa.me/[your-number]"</span><span class="k">&gt;</span>Order on WhatsApp<span class="k">&lt;/a&gt;</span></pre>
+    </div>
+    <div class="card">
+      <h3>Find a domain</h3>
+      <div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><div class="control" style="flex:1"><input aria-label="Domain name" value="mamafatu"></div><button class="btn btn-primary">Search</button></div>
+      <div class="domain-row"><span class="ok" aria-hidden="true">✓</span><span class="name">mamafatu.com</span><strong style="white-space:nowrap">L$3,200 / year</strong><button class="btn btn-secondary btn-sm">Buy</button></div>
+      <div class="domain-row"><span class="muted" aria-hidden="true">✕</span><span class="name muted">mamafatu.net (taken)</span></div>
+      <p class="hint" style="margin-top:8px">Price held for 15 minutes. Example price only.</p>
+    </div>
+    <div class="card receipt">
+      <div class="row" style="justify-content:space-between"><strong style="font:800 1.125rem var(--font-display)">Receipt RCPT-2027-000142</strong><span class="badge b-live">Paid</span></div>
+      <p class="muted">17 Dec 2026, 3:45 PM (Monrovia time) · MTN MoMo</p>
+      <table><tr><td>Starter plan, 1 month</td><td>LRD 500.00</td></tr><tr><td>mamafatu.com, 1 year</td><td>LRD 3,200.00</td></tr><tr><td><strong>Total paid</strong></td><td><strong>LRD 3,700.00</strong></td></tr></table>
+      <p class="hint" style="margin-top:8px">Sample data.</p>
+    </div>
+    <div class="card">
+      <h3>States</h3>
+      <p class="muted"><small>Loading</small></p><div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>
+      <p class="muted" style="margin-top:16px"><small>Empty</small></p><p>No sites yet. Paste some HTML or describe a site to get started.</p><button class="btn btn-primary btn-sm">Create a site</button>
+      <p class="muted" style="margin-top:16px"><small>Error</small></p><p style="color:var(--danger)">That ZIP has no index.html. Add one at the top level and try again.</p>
+    </div>
+    <div class="grid" style="gap:16px">
+      <div class="wa">Hi! I made my cookshop website 🎉 Check the menu here: mama-fatus-cookshop.site.231cloud.online</div>
+      <div class="row"><span class="badge-free"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="20" height="20" rx="16" fill="#14182B"/><circle cx="23" cy="11.5" r="5" fill="#F2B705"/><g fill="#FBF6EF"><circle cx="11" cy="18" r="5"/><circle cx="16.5" cy="17" r="6.5"/><circle cx="22" cy="19.5" r="4"/><rect x="6" y="17.5" width="20" height="6" rx="3"/></g><path d="M8 27 H24" stroke="#D9541E" stroke-width="2.5" stroke-linecap="round"/></svg>Made with 231Cloud</span><span class="muted"><small>Free-site badge (static, no JS)</small></span></div>
+      <div class="social" style="max-width:280px"><img src="logo/favicon.svg" width="40" height="40" alt=""><h3>Your business online today.<br>Pay in LRD.</h3><small style="font-weight:600">231cloud.online · Social post tile</small></div>
+    </div>
+  </div>
+</section>
+<p class="muted" style="padding:24px 0"><small>Brand preview v0.2 · 231Cloud · fonts: Bricolage Grotesque (OFL) via Google Fonts for this preview; production self-hosts a subset.</small></p>
+</main>
+<script>
+const b=document.getElementById('theme');
+b.addEventListener('click',()=>{const d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'';b.textContent=d?'Light theme':'Dark theme';b.setAttribute('aria-pressed',String(d));});
+</script>
+</body>
+</html>
