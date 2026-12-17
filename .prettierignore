@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+coverage
+.data
+prompts
+pnpm-lock.yaml
+packages/db/migrations/meta
+docs/brand
+
+# Prose: README is the owner's brief; docs keep hand-aligned tables
+*.md
