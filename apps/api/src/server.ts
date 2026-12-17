@@ -1,0 +1,58 @@
+import { createPool } from '@231cloud/db/client';
+import { jobsInstalled } from '@231cloud/jobs/boss';
+import { ConfigError } from '@231cloud/config/env';
+import pkg from '../package.json' with { type: 'json' };
+import { createApp } from './app.ts';
+import { loadApiConfig, type ApiConfig } from './config.ts';
+import { createLogger } from './logger.ts';
+
+let config: ApiConfig;
+try {
+  config = loadApiConfig();
+} catch (error) {
+  if (error instanceof ConfigError) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  throw error;
+}
+
+const logger = createLogger(config.LOG_LEVEL);
+const pool = createPool(config.DATABASE_URL, {
+  onError: (err) => logger.warn({ err }, 'idle database client error'),
+});
+
+const app = createApp({
+  logger,
+  health: {
+    version: pkg.version,
+    checks: {
+      database: async () => {
+        await pool.query('select 1');
+      },
+      jobs: async () => {
+        if (!(await jobsInstalled(pool))) throw new Error('pg-boss schema missing');
+      },
+    },
+  },
+});
+
+const server = app.listen(config.API_PORT, config.API_HOST, () => {
+  logger.info(
+    { host: config.API_HOST, port: config.API_PORT, env: config.NODE_ENV },
+    'api listening',
+  );
+});
+
+let stopping = false;
+function shutdown(signal: string): void {
+  if (stopping) return;
+  stopping = true;
+  logger.info({ signal }, 'api stopping');
+  server.close(() => {
+    void pool.end().finally(() => process.exit(0));
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
