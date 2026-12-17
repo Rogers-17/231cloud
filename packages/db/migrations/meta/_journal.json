@@ -29,6 +29,13 @@
       "when": 1797524393992,
       "tag": "0003_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797533946476,
+      "tag": "0004_membership_rules",
+      "breakpoints": true
     }
   ]
 }

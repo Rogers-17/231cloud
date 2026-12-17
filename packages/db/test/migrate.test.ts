@@ -35,7 +35,9 @@ describe('migrations', () => {
     expect(triggers.rows.map((r) => r.tgname)).toEqual([
       'audit_logs_append_only',
       'audit_logs_no_truncate',
+      'memberships_rules',
       'memberships_set_updated_at',
+      'organizations_rules',
       'organizations_set_updated_at',
       'sessions_set_updated_at',
       'users_set_updated_at',
