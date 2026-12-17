@@ -1,7 +1,9 @@
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPlaceholder } from '@231cloud/config/env';
 import { generatePassword, type LocalCluster } from '@231cloud/db/local-cluster';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,18 +39,33 @@ export async function devCluster(): Promise<{ cluster: LocalCluster; isNew: bool
 }
 
 /**
- * Copies `.env.example` to `.env` if needed and fills an empty `DATABASE_URL=`. Never
- * overwrites a value that is already set.
+ * Copies `.env.example` to `.env` if needed and fills `name` when it is missing, empty or
+ * still the placeholder. Never overwrites a real value.
  */
-export async function ensureEnvDatabaseUrl(url: string): Promise<'written' | 'kept'> {
+export async function ensureEnvValue(
+  name: string,
+  value: string,
+): Promise<'written' | 'kept'> {
   const envFile = path.join(ROOT, '.env');
   const source = existsSync(envFile) ? envFile : path.join(ROOT, '.env.example');
   const text = await readFile(source, 'utf8');
-  const line = /^DATABASE_URL=(.*)$/m.exec(text);
-  if (line && line[1]?.split('#')[0]?.trim()) return 'kept';
+  const pattern = new RegExp(`^${name}=(.*)$`, 'm');
+  const line = pattern.exec(text);
+  const current = line?.[1]?.split('#')[0]?.trim() ?? '';
+  if (!isPlaceholder(current)) return 'kept';
   const next = line
-    ? text.replace(/^DATABASE_URL=.*$/m, `DATABASE_URL=${url}`)
-    : `${text.trimEnd()}\nDATABASE_URL=${url}\n`;
+    ? text.replace(pattern, `${name}=${value}`)
+    : `${text.trimEnd()}\n${name}=${value}\n`;
   await writeFile(envFile, next, 'utf8');
   return 'written';
+}
+
+/** Fills an empty `DATABASE_URL=` in `.env`. */
+export async function ensureEnvDatabaseUrl(url: string): Promise<'written' | 'kept'> {
+  return ensureEnvValue('DATABASE_URL', url);
+}
+
+/** Fills `SESSION_SECRET` with 32 random bytes when it is empty or the placeholder. */
+export async function ensureEnvSessionSecret(): Promise<'written' | 'kept'> {
+  return ensureEnvValue('SESSION_SECRET', randomBytes(32).toString('base64url'));
 }
