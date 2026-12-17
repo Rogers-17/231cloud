@@ -12,8 +12,11 @@ next-env.d.ts
 .env.*
 !.env.example
 
-# agent plans (local only)
+# AI agent instructions and plans (local only, never pushed)
 prompts/
+AGENTS.md
+CLAUDE.md
+.claude/
 
 # logs and OS files
 *.log
