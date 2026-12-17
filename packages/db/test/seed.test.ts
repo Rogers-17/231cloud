@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { memberships } from '../src/schema/memberships.ts';
 import { organizations } from '../src/schema/organizations.ts';
@@ -7,6 +7,7 @@ import {
   countSampleUsers,
   runSeed,
   SAMPLE_ACCOUNTS,
+  SAMPLE_TEAM,
   seedSampleAccounts,
 } from '../src/seed.ts';
 import { rollbackRunner } from './helpers.ts';
@@ -42,11 +43,31 @@ describe('sample seed', () => {
       }
     }));
 
+  it('creates a labelled sample team organization with an owner and an editor', () =>
+    withRollback(async (tx) => {
+      const result = await seedSampleAccounts(tx);
+      expect(result.teamCreated).toBe(true);
+      const rows = await tx
+        .select({ email: users.email, role: memberships.role, kind: organizations.kind })
+        .from(organizations)
+        .innerJoin(memberships, eq(memberships.organizationId, organizations.id))
+        .innerJoin(users, eq(users.id, memberships.userId))
+        .where(eq(organizations.name, SAMPLE_TEAM.name))
+        .orderBy(memberships.role);
+      expect(rows).toEqual([
+        { email: SAMPLE_TEAM.editor, role: 'editor', kind: 'team' },
+        { email: SAMPLE_TEAM.owner, role: 'owner', kind: 'team' },
+      ]);
+      // The membership rules run at commit; check them now.
+      await tx.execute(sql`set constraints all immediate`);
+    }));
+
   it('is safe to run twice', () =>
     withRollback(async (tx) => {
       await seedSampleAccounts(tx);
       const second = await seedSampleAccounts(tx);
       expect(second.created).toEqual([]);
+      expect(second.teamCreated).toBe(false);
       expect(second.existing).toHaveLength(SAMPLE_ACCOUNTS.length);
       expect(await countSampleUsers(tx)).toBe(SAMPLE_ACCOUNTS.length);
     }));
