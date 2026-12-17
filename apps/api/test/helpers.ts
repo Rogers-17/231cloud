@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import type { OrganizationRole } from '@231cloud/contracts/organizations';
 import { createAccount } from '@231cloud/db/accounts';
 import { createDb, createPool, type Db } from '@231cloud/db/client';
+import { memberships } from '@231cloud/db/schema/memberships';
+import { organizations } from '@231cloud/db/schema/organizations';
 import type { User } from '@231cloud/db/schema/users';
 import { createBoss, type JobSender } from '@231cloud/jobs/boss';
 import type { Express } from 'express';
@@ -91,6 +94,33 @@ export async function createTestUser(
   );
   if (!created) throw new Error('test user already exists');
   return created.user;
+}
+
+/** A team organization owned by `ownerId`, created straight in the database. */
+export async function createTestOrganization(
+  ownerId: string,
+  name = 'Sample: Test Team',
+): Promise<string> {
+  return testDb().transaction(async (tx) => {
+    const [org] = await tx
+      .insert(organizations)
+      .values({ name, kind: 'team' })
+      .returning({ id: organizations.id });
+    if (!org) throw new Error('organization insert returned nothing');
+    await tx
+      .insert(memberships)
+      .values({ organizationId: org.id, userId: ownerId, role: 'owner' });
+    return org.id;
+  });
+}
+
+/** Adds a member directly (invitations don't exist yet). */
+export async function addTestMember(
+  organizationId: string,
+  userId: string,
+  role: OrganizationRole,
+): Promise<void> {
+  await testDb().insert(memberships).values({ organizationId, userId, role });
 }
 
 /** `__Host-sid=…` from a response, for the Cookie header of later requests. */
