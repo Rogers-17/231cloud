@@ -5,6 +5,7 @@ import pkg from '../package.json' with { type: 'json' };
 import { createApp } from './app.ts';
 import { loadApiConfig, type ApiConfig } from './config.ts';
 import { createLogger } from './logger.ts';
+import { postgresLimiterFactory } from './rate-limit/limiter.ts';
 
 let config: ApiConfig;
 try {
@@ -22,8 +23,11 @@ const pool = createPool(config.DATABASE_URL, {
   onError: (err) => logger.warn({ err }, 'idle database client error'),
 });
 
-const app = createApp({
+const { app } = createApp({
   logger,
+  limiterFactory: postgresLimiterFactory(pool),
+  trustProxyHops: config.TRUST_PROXY_HOPS,
+  exposeOpenApi: config.NODE_ENV !== 'production',
   health: {
     version: pkg.version,
     checks: {

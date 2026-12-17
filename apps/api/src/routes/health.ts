@@ -1,5 +1,5 @@
-import type { Health, HealthResponse } from '@231cloud/contracts/health';
-import { Router } from 'express';
+import { healthSchema, type Health } from '@231cloud/contracts/health';
+import type { ApiRouter } from '../http/define-route.ts';
 
 export type HealthCheck = () => Promise<void>;
 
@@ -26,21 +26,33 @@ async function run(check: HealthCheck, timeoutMs: number): Promise<'ok' | 'error
   }
 }
 
-/** `GET /health`: 200 when every dependency answers, 503 otherwise. Never cached. */
-export function healthRouter({ version, checks, timeoutMs = 2000 }: HealthDeps): Router {
-  const router = Router();
-  router.get('/health', async (_req, res) => {
-    const [database, jobs] = await Promise.all([
-      run(checks.database, timeoutMs),
-      run(checks.jobs, timeoutMs),
-    ]);
-    const status: Health['status'] =
-      database === 'ok' && jobs === 'ok' ? 'ok' : 'degraded';
-    const body: HealthResponse = {
-      data: { status, version, checks: { database, jobs } },
-    };
-    res.set('Cache-Control', 'no-store');
-    res.status(status === 'ok' ? 200 : 503).json(body);
+/** `GET /health`: 200 when every dependency answers, 503 otherwise. Never cached or limited. */
+export function registerHealthRoute(
+  api: ApiRouter,
+  { version, checks, timeoutMs = 2000 }: HealthDeps,
+): void {
+  api.route({
+    method: 'get',
+    path: '/health',
+    summary: 'Service health',
+    tags: ['system'],
+    rateLimited: false,
+    response: {
+      schema: healthSchema,
+      statuses: { 200: 'Every dependency answers', 503: 'A dependency is down' },
+    },
+    handler: async ({ res }) => {
+      const [database, jobs] = await Promise.all([
+        run(checks.database, timeoutMs),
+        run(checks.jobs, timeoutMs),
+      ]);
+      const status: Health['status'] =
+        database === 'ok' && jobs === 'ok' ? 'ok' : 'degraded';
+      res.set('Cache-Control', 'no-store');
+      return {
+        status: status === 'ok' ? 200 : 503,
+        data: { status, version, checks: { database, jobs } },
+      };
+    },
   });
-  return router;
 }
