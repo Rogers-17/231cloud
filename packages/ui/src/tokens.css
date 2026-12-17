@@ -1,78 +1,209 @@
-/* 231Cloud design tokens (docs/BRAND_GUIDELINES.md §6). The only source of colours. */
+/*
+ * 231Cloud design tokens (docs/BRAND_GUIDELINES.md §4 and §6): the only source of colours.
+ *
+ * Two looks, each light and dark (docs/DECISIONS.md X-17, X-20):
+ *   - app look (default): dashboard, admin, sign-in. Neutral, high-contrast monochrome;
+ *     laterite is the 231Cloud accent (logo, links, focus ring, selected marks, charts).
+ *   - brand look (`.brand` wrapper): landing page. Sand, laterite and ink.
+ * Both set the variables shadcn/ui components read (--background, --primary, …), so one
+ * set of components serves both. Dark mode is the `.dark` class on <html> (next-themes).
+ * Every pair used for text or controls is checked by packages/ui/test/contrast.test.ts.
+ */
 :root {
+  /* Brand palette */
   --color-ink-900: #14182b;
   --color-ink-700: #2b3048;
   --color-laterite-50: #fbefe6;
   --color-laterite-500: #d9541e;
   --color-laterite-600: #b93e14;
   --color-laterite-700: #94310f;
+  --color-laterite-300: #f07a45;
   --color-palm-50: #e6f2ec;
   --color-palm-700: #0e6b4f;
+  --color-palm-300: #3cc59a;
   --color-sunrise-400: #f2b705;
+  --color-sunrise-300: #f5c84c;
   --color-sand-50: #fbf6ef;
   --color-white: #ffffff;
   --color-stone-200: #e8e2d8;
   --color-stone-500: #8a8275;
   --color-stone-600: #6b6459;
+
+  /* Neutral greys for the app look, with a faint ink tint */
+  --color-gray-50: #f9f9fb;
+  --color-gray-100: #f2f3f6;
+  --color-gray-200: #e6e7ec;
+  --color-gray-300: #d3d5dd;
+  --color-gray-400: #a2a5b3;
+  --color-gray-500: #787c8e;
+  --color-gray-600: #5b5f71;
+  --color-gray-700: #434757;
+  --color-gray-800: #2a2d3b;
+  --color-gray-850: #1d2030;
+  --color-gray-900: #161824;
+  --color-gray-950: #0c0d14;
+
+  /* Status (text and icons on light surfaces) */
   --color-success: #157f3d;
   --color-warning: #b45309;
   --color-danger: #b42318;
   --color-info: #1d5fbf;
 
-  --bg: var(--color-sand-50);
-  --surface: var(--color-white);
-  --text: var(--color-ink-900);
-  --text-muted: var(--color-stone-600);
-  --border: var(--color-stone-200);
-  --border-field: var(--color-stone-500);
-  --primary: var(--color-laterite-600);
-  --primary-hover: var(--color-laterite-700);
-  --on-primary: #ffffff;
-  --secondary: var(--color-palm-700);
-  --accent: var(--color-sunrise-400);
-  --focus: var(--color-laterite-600);
+  /* App look, light */
+  --background: var(--color-white);
+  --foreground: var(--color-gray-950);
+  --card: var(--color-white);
+  --card-foreground: var(--color-gray-950);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-gray-950);
+  --primary: var(--color-gray-950);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-gray-100);
+  --secondary-foreground: var(--color-gray-950);
+  --muted: var(--color-gray-100);
+  --muted-foreground: var(--color-gray-600);
+  --accent: var(--color-gray-100);
+  --accent-foreground: var(--color-gray-950);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-white);
+  --border: var(--color-gray-200);
+  --input: var(--color-gray-500);
+  --ring: var(--color-laterite-600);
+  --brand: var(--color-laterite-600);
+  --brand-foreground: var(--color-white);
+  --link: var(--color-laterite-600);
+  --page: var(--color-gray-50);
+  --chart-1: var(--color-laterite-600);
+  --chart-2: var(--color-palm-700);
+  --chart-3: var(--color-info);
+  --chart-4: var(--color-gray-600);
+  --chart-5: var(--color-warning);
+  --sidebar: var(--color-gray-50);
+  --sidebar-foreground: var(--color-gray-950);
+  --sidebar-primary: var(--color-gray-950);
+  --sidebar-primary-foreground: var(--color-white);
+  --sidebar-accent: var(--color-gray-100);
+  --sidebar-accent-foreground: var(--color-gray-950);
+  --sidebar-border: var(--color-gray-200);
+  --sidebar-ring: var(--color-laterite-600);
+  --status-live: var(--color-palm-700);
+  --status-building: var(--color-warning);
+  --status-failed: var(--color-danger);
+  --status-queued: var(--color-gray-500);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --info: var(--color-info);
 
+  /* Type, shape, motion */
   --font-display:
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(20, 24, 43, 0.08);
-  --shadow-2: 0 6px 20px rgba(20, 24, 43, 0.12);
-  --ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus);
+  --font-code:
+    ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radius: 0.625rem;
+  --shadow-1: 0 1px 2px rgb(12 13 20 / 0.06);
+  --shadow-2: 0 6px 20px rgb(12 13 20 / 0.1);
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-[data-theme='dark'] {
-  --bg: #0e1120;
-  --surface: #171b2e;
-  --surface-raised: #1f2439;
-  --text: #eceaf4;
-  --text-muted: #a8aabd;
-  --border: #2a2f45;
-  --border-field: #6b6f86;
-  --primary: #f07a45;
-  --primary-hover: #f59466;
-  --on-primary: #0e1120;
-  --secondary: #3cc59a;
-  --accent: #f5c84c;
-  --focus: #f07a45;
+/* App look, dark */
+.dark {
+  --background: var(--color-gray-950);
+  --foreground: #edeef3;
+  --card: var(--color-gray-900);
+  --card-foreground: #edeef3;
+  --popover: var(--color-gray-900);
+  --popover-foreground: #edeef3;
+  --primary: #edeef3;
+  --primary-foreground: var(--color-gray-950);
+  --secondary: var(--color-gray-850);
+  --secondary-foreground: #edeef3;
+  --muted: var(--color-gray-850);
+  --muted-foreground: #a6a9b9;
+  --accent: var(--color-gray-850);
+  --accent-foreground: #edeef3;
+  --destructive: #f97066;
+  --destructive-foreground: var(--color-gray-950);
+  --border: var(--color-gray-800);
+  --input: #6b6f86;
+  --ring: var(--color-laterite-300);
+  --brand: var(--color-laterite-300);
+  --brand-foreground: var(--color-gray-950);
+  --link: var(--color-laterite-300);
+  --page: var(--color-gray-950);
+  --chart-1: var(--color-laterite-300);
+  --chart-2: var(--color-palm-300);
+  --chart-3: #6fa8ff;
+  --chart-4: #a6a9b9;
+  --chart-5: var(--color-sunrise-300);
+  --sidebar: var(--color-gray-950);
+  --sidebar-foreground: #edeef3;
+  --sidebar-primary: #edeef3;
+  --sidebar-primary-foreground: var(--color-gray-950);
+  --sidebar-accent: var(--color-gray-850);
+  --sidebar-accent-foreground: #edeef3;
+  --sidebar-border: var(--color-gray-800);
+  --sidebar-ring: var(--color-laterite-300);
+  --status-live: var(--color-palm-300);
+  --status-building: var(--color-sunrise-300);
+  --status-failed: #f97066;
+  --status-queued: #a6a9b9;
+  --success: var(--color-palm-300);
+  --warning: var(--color-sunrise-300);
+  --info: #6fa8ff;
   --shadow-1: none;
-  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 20px rgb(0 0 0 / 0.45);
+}
+
+/* Brand look, light (landing page) */
+.brand {
+  --background: var(--color-sand-50);
+  --foreground: var(--color-ink-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-ink-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-ink-900);
+  --primary: var(--color-laterite-600);
+  --primary-foreground: var(--color-white);
+  --secondary: var(--color-white);
+  --secondary-foreground: var(--color-ink-900);
+  --muted: var(--color-stone-200);
+  --muted-foreground: var(--color-stone-600);
+  --accent: var(--color-laterite-50);
+  --accent-foreground: var(--color-ink-900);
+  --border: var(--color-stone-200);
+  --input: var(--color-stone-500);
+  --ring: var(--color-laterite-600);
+  --link: var(--color-laterite-600);
+  --page: var(--color-sand-50);
+  --highlight: var(--color-sunrise-400);
+  --highlight-foreground: var(--color-ink-900);
+}
+
+/* Brand look, dark */
+.dark .brand {
+  --background: #0e1120;
+  --foreground: #eceaf4;
+  --card: #171b2e;
+  --card-foreground: #eceaf4;
+  --popover: #1f2439;
+  --popover-foreground: #eceaf4;
+  --primary: var(--color-laterite-300);
+  --primary-foreground: #0e1120;
+  --secondary: #171b2e;
+  --secondary-foreground: #eceaf4;
+  --muted: #1f2439;
+  --muted-foreground: #a8aabd;
+  --accent: #1f2439;
+  --accent-foreground: #eceaf4;
+  --border: #2a2f45;
+  --input: #6b6f86;
+  --ring: var(--color-laterite-300);
+  --link: var(--color-laterite-300);
+  --page: #0e1120;
+  --highlight: var(--color-sunrise-300);
+  --highlight-foreground: #0e1120;
 }
