@@ -40,7 +40,25 @@ export default defineConfig(
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      // A TenantScope is proof that the membership check ran (docs/CONVENTIONS.md §4).
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@231cloud/db/tenant',
+              importNames: ['tenantScope'],
+              message:
+                'Get a TenantScope from the route `org` context; only the membership check, the worker and tests build one.',
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    files: ['apps/api/src/tenancy/**', 'apps/worker/src/**', '**/test/**', 'tests/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     files: [

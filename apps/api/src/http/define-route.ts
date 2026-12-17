@@ -1,9 +1,11 @@
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
 import { dataEnvelopeSchema, errorEnvelopeSchema } from '@231cloud/contracts/envelope';
+import type { Permission } from '@231cloud/contracts/organizations';
 import type { User } from '@231cloud/db/schema/users';
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
 import { AppError } from '../errors.ts';
+import type { OrgContext } from '../tenancy/membership.ts';
 import { issuesToDetails, type RequestPart } from './validation.ts';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
@@ -29,6 +31,33 @@ type AuthOf<A extends AuthMode> = A extends 'required'
 export interface RouteAuth {
   authenticate: (req: Request, res: Response) => Promise<AuthContext | null>;
   csrfTokenValid: (req: Request, auth: AuthContext) => boolean;
+  /** The membership check (`apps/api/src/tenancy/membership.ts`). */
+  authorizeOrganization: (input: {
+    userId: string;
+    organizationId: string | null | undefined;
+    permission: Permission;
+    unsafe: boolean;
+  }) => Promise<OrgContext>;
+}
+
+/**
+ * Which organization a route acts on and what the caller must be allowed to do there.
+ * By default the organization is the `:orgId` path parameter. `resolve` finds it from a
+ * resource instead (`/projects/:projectId`); it must return null for an unknown or
+ * malformed id, which answers 404 like an outsider's request.
+ */
+export interface OrgSpec {
+  permission: Permission;
+  resolve?: (params: Record<string, string>) => Promise<string | null>;
+}
+type OrgOf<O extends OrgSpec | undefined> = O extends OrgSpec ? OrgContext : undefined;
+
+/** One entry of the route catalog (the cross-tenant suite walks it). */
+export interface RouteInfo {
+  method: Method;
+  path: string;
+  auth: AuthMode;
+  org?: { permission: Permission; resolved: boolean };
 }
 
 export interface RouteResult<T> {
@@ -43,6 +72,7 @@ export interface RouteSpec<
   B extends z.ZodType | undefined,
   D extends z.ZodType,
   A extends AuthMode,
+  O extends OrgSpec | undefined = undefined,
 > {
   method: Method;
   /** Express-style path relative to the API base, e.g. `/projects/:id`. */
@@ -54,6 +84,12 @@ export interface RouteSpec<
    * Either way, unsafe methods with a session must send a valid `X-CSRF-Token`.
    */
   auth?: A;
+  /**
+   * Organization routes (needs `auth: 'required'`): runs the membership check after the
+   * session and CSRF checks and before validation; the handler gets `org`. Non-members get
+   * 404, members without `permission` get 403 (docs/SECURITY.md §2.1).
+   */
+  org?: O;
   request?: { params?: P; query?: Q; body?: B };
   response: {
     schema: D;
@@ -73,6 +109,7 @@ export interface RouteSpec<
     query: Infer<Q>;
     body: Infer<B>;
     auth: AuthOf<A>;
+    org: OrgOf<O>;
     req: Request;
     res: Response;
   }) => Promise<RouteResult<z.input<D>>>;
@@ -114,20 +151,24 @@ export interface ApiRouter {
   router: Router;
   /** True for paths registered with `rateLimited: false`. */
   isRateLimitExempt: (path: string) => boolean;
+  /** Every route registered so far (tests check each one's tenancy). */
+  routes: () => readonly RouteInfo[];
   route: <
     P extends z.ZodType | undefined = undefined,
     Q extends z.ZodType | undefined = undefined,
     B extends z.ZodType | undefined = undefined,
     D extends z.ZodType = z.ZodType,
     A extends AuthMode = undefined,
+    O extends OrgSpec | undefined = undefined,
   >(
-    spec: RouteSpec<P, Q, B, D, A>,
+    spec: RouteSpec<P, Q, B, D, A, O>,
   ) => void;
 }
 
 /**
  * The only way to add an API route (docs/CONVENTIONS.md §3): checks the session and CSRF
- * token when asked; validates params, query and body; validates and strips the response
+ * token when asked; runs the organization membership check when asked; validates params,
+ * query and body; validates and strips the response
  * (a route can't leak fields its schema doesn't list); wraps it in `{ data, meta? }`; and
  * documents it in the OpenAPI registry.
  */
@@ -138,6 +179,7 @@ export function createApiRouter(
 ): ApiRouter {
   const router = Router();
   const exempt = new Set<string>();
+  const catalog: RouteInfo[] = [];
 
   function route<
     P extends z.ZodType | undefined,
@@ -145,13 +187,30 @@ export function createApiRouter(
     B extends z.ZodType | undefined,
     D extends z.ZodType,
     A extends AuthMode,
-  >(spec: RouteSpec<P, Q, B, D, A>): void {
+    O extends OrgSpec | undefined,
+  >(spec: RouteSpec<P, Q, B, D, A, O>): void {
     const name = `${spec.method.toUpperCase()} ${spec.path}`;
     const { params, query, body } = spec.request ?? {};
     if (body && !isStrictObject(body)) {
       throw new Error(`${name}: request body must be z.strictObject`);
     }
     if (spec.auth && !routeAuth) throw new Error(`${name}: auth needs a RouteAuth`);
+    const orgSpec = spec.org as OrgSpec | undefined;
+    if (orgSpec) {
+      if (spec.auth !== 'required')
+        throw new Error(`${name}: org needs auth: 'required'`);
+      if (!orgSpec.resolve && !spec.path.includes(':orgId')) {
+        throw new Error(`${name}: org needs an :orgId path parameter or a resolver`);
+      }
+    }
+    catalog.push({
+      method: spec.method,
+      path: spec.path,
+      auth: spec.auth,
+      ...(orgSpec
+        ? { org: { permission: orgSpec.permission, resolved: Boolean(orgSpec.resolve) } }
+        : {}),
+    });
     if (spec.rateLimited === false) {
       if (spec.path.includes(':')) {
         throw new Error(`${spec.path}: rate-limit exemption needs a literal path`);
@@ -167,6 +226,11 @@ export function createApiRouter(
       method: spec.method,
       path: `${basePath}${toOpenApiPath(spec.path)}`,
       summary: spec.summary,
+      ...(orgSpec
+        ? {
+            description: `Organization route: needs the \`${orgSpec.permission}\` permission.`,
+          }
+        : {}),
       ...(spec.tags ? { tags: spec.tags } : {}),
       ...(spec.auth === 'required' ? { security: [{ sessionCookie: [] }] } : {}),
       ...(spec.auth === 'optional' ? { security: [{ sessionCookie: [] }, {}] } : {}),
@@ -199,8 +263,23 @@ export function createApiRouter(
         ),
         ...(spec.request || needsCsrf ? { 400: errorContent('Invalid request') } : {}),
         ...(spec.auth === 'required' ? { 401: errorContent('Not signed in') } : {}),
-        ...(UNSAFE_METHODS.has(spec.method)
-          ? { 403: errorContent('Cross-site request or missing CSRF token') }
+        ...(UNSAFE_METHODS.has(spec.method) || orgSpec
+          ? {
+              403: errorContent(
+                [
+                  ...(UNSAFE_METHODS.has(spec.method)
+                    ? ['Cross-site request or missing CSRF token']
+                    : []),
+                  ...(orgSpec ? ['your role lacks the permission'] : []),
+                  ...(orgSpec && UNSAFE_METHODS.has(spec.method)
+                    ? ['organization suspended']
+                    : []),
+                ].join('; '),
+              ),
+            }
+          : {}),
+        ...(orgSpec
+          ? { 404: errorContent('Organization not found (or not yours)') }
           : {}),
         ...(spec.rateLimited === false ? {} : { 429: errorContent('Too many requests') }),
         500: errorContent('Unexpected error'),
@@ -218,11 +297,25 @@ export function createApiRouter(
           throw new AppError(403, 'CSRF_FAILED', 'Refresh the page and try again.');
         }
       }
+      let org: OrgContext | undefined;
+      if (orgSpec && auth && routeAuth) {
+        const rawParams = req.params as Record<string, string>;
+        org = await routeAuth.authorizeOrganization({
+          userId: auth.user.id,
+          organizationId: orgSpec.resolve
+            ? await orgSpec.resolve(rawParams)
+            : rawParams.orgId,
+          permission: orgSpec.permission,
+          unsafe: UNSAFE_METHODS.has(spec.method),
+        });
+        req.log = req.log.child({ orgId: org.organization.id });
+      }
       const ctx = {
         params: validate('params', params, req.params) as Infer<P>,
         query: validate('query', query, req.query) as Infer<Q>,
         body: validate('body', body, req.body) as Infer<B>,
         auth: auth as AuthOf<A>,
+        org: org as OrgOf<O>,
         req,
         res,
       };
@@ -249,5 +342,10 @@ export function createApiRouter(
     router[spec.method](spec.path, ...(spec.before ?? []), handler);
   }
 
-  return { router, route, isRateLimitExempt: (path) => exempt.has(path) };
+  return {
+    router,
+    route,
+    isRateLimitExempt: (path) => exempt.has(path),
+    routes: () => catalog,
+  };
 }
