@@ -16,6 +16,8 @@ export const runtimeEnvSchema = z
   .object({
     NODE_ENV: nodeEnvSchema,
     LOG_LEVEL: logLevelSchema,
+    /** Where people use the web app: email links and the Origin check. */
+    APP_URL: z.url().default('http://localhost:3000'),
     DATABASE_URL: envString.required.refine(
       (v) => /^postgres(ql)?:\/\//.test(v),
       'must be a postgres:// URL',
@@ -68,6 +70,9 @@ export const runtimeEnvSchema = z
     for (const [variable, value, forbidden] of notInProduction) {
       if (value === forbidden)
         fail(variable, `must not be "${forbidden}" when NODE_ENV=production`);
+    }
+    if (!env.APP_URL.startsWith('https://')) {
+      fail('APP_URL', 'must start with https:// when NODE_ENV=production');
     }
     if (isPlaceholder(env.SESSION_SECRET) || (env.SESSION_SECRET ?? '').length < 32) {
       fail(

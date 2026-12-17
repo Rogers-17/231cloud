@@ -48,6 +48,7 @@ describe('loadRuntimeEnv', () => {
     const env = loadRuntimeEnv({
       ...base,
       NODE_ENV: 'production',
+      APP_URL: 'https://app.231cloud.online',
       SESSION_SECRET: 'q'.repeat(20) + 'Z7k2mP9xL4vB8nR1sT6w',
       STORAGE_DRIVER: 's3',
       MAIL_DRIVER: 'ses',
@@ -59,6 +60,17 @@ describe('loadRuntimeEnv', () => {
       REGISTRAR_MODE: 'route53',
     });
     expect(env.PAYMENT_MODE).toBe('live');
+  });
+
+  it('requires https for APP_URL in production', () => {
+    const error = errorOf({
+      ...base,
+      NODE_ENV: 'production',
+      APP_URL: 'http://app.231cloud.online',
+    });
+    expect(error.message).toContain(
+      'APP_URL: must start with https:// when NODE_ENV=production',
+    );
   });
 
   it('rejects a test key in live mode and never prints it', () => {
