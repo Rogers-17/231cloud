@@ -31,6 +31,16 @@ Open:
 
 Stop `pnpm dev` with Ctrl+C. PostgreSQL keeps running until `pnpm db:stop`.
 
+Check the API from a terminal. In **Windows PowerShell** type `curl.exe`: plain `curl` there is an alias for `Invoke-WebRequest` and rejects `-i`. In Git Bash, `curl` works.
+
+```powershell
+curl.exe -i http://localhost:4000/api/v1/health                              # 200 + X-Request-Id header
+curl.exe -i http://localhost:4000/api/v1/nope                                # 404 error envelope
+curl.exe -i -H "X-Request-Id: test-12345678" http://localhost:4000/api/v1/health  # header echoed
+```
+
+Right after `pnpm dev` starts, or while `node --watch` restarts the API after a file change, `/status` can briefly log `Failed to proxy … ECONNREFUSED`. Wait for `api listening` and reload.
+
 ## 3. Commands
 
 | Command | What it does |
@@ -81,6 +91,7 @@ Restart `pnpm dev` after editing `.env`.
 | Old Redis service on port 6379 | Not used by 231Cloud; leave it alone |
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | pnpm 12 refuses packages less than a day old (supply-chain safety). Pin the previous version, or wait a day |
 | "Access is denied" while reinstalling packages | PostgreSQL runs from `node_modules`: `pnpm db:stop` first |
+| `curl : Cannot find drive. A drive with the name 'http'…` | You're in Windows PowerShell: use `curl.exe` |
 | Ctrl+C left something on port 3000 or 4000 | Find it with `netstat -ano \| findstr :4000` and stop that PID |
 
 ## 7. Tests
