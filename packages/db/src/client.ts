@@ -4,6 +4,8 @@ import * as schema from './schema/index.ts';
 
 export type Schema = typeof schema;
 export type Db = NodePgDatabase<Schema>;
+/** The database or an open transaction: functions that accept either can be composed. */
+export type DbExecutor = Db | Parameters<Parameters<Db['transaction']>[0]>[0];
 
 export interface PoolOptions {
   max?: number;
@@ -24,5 +26,5 @@ export function createPool(connectionString: string, options: PoolOptions = {}):
 }
 
 export function createDb(client: pg.Pool | pg.PoolClient): Db {
-  return drizzle({ client, schema });
+  return drizzle({ client, schema, casing: 'snake_case' });
 }
