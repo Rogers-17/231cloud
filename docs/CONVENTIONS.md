@@ -49,6 +49,8 @@ packages/ui         design tokens (tokens.css) and shared components
   });
   ```
 
+- **Signed-in routes** add `auth: 'required'` (or `'optional'`) to `api.route()`: the handler gets a typed `auth` (`user`, `sessionId`, `csrfToken`), a missing session is `401 UNAUTHENTICATED`, and unsafe methods need the `X-CSRF-Token` header (`403 CSRF_FAILED` otherwise). Clients read `csrfToken` from `GET /me` or the sign-in response and send it on every POST, PUT, PATCH and DELETE. Queries for another user's rows answer `404`, never `403`.
+- Status codes: `statuses` lists every status a route returns; the default is the **lowest** one (JavaScript orders numeric keys), so return `status` for the others. `204` sends no body.
 - Validation errors are `400 VALIDATION_FAILED` with `details: [{ path: 'body.email', message }]`. Messages describe the expected shape and never repeat the submitted value.
 - Unsafe requests with a body must be `application/json` (otherwise `415 UNSUPPORTED_MEDIA_TYPE`). No CORS: the web app and API share one origin.
 - After changing a route or contract schema, run `pnpm openapi` and commit `docs/api/openapi.json`; a test fails while it is out of date.
@@ -79,6 +81,8 @@ packages/ui         design tokens (tokens.css) and shared components
 
 ## 6. Web (`apps/web`)
 
+- **Dashboard and admin follow the Vercel dashboard's layout and feel** (X-17): top bar with organization/project switcher, tabs below it, centred content, dense cards and lists, neutral monochrome surfaces with thin borders, command menu, toasts. Identity stays 231Cloud: never use Vercel's logo, marks, product names, illustrations, text or files. The marketing landing page follows `BRAND_GUIDELINES.md` instead.
+- **Components come from shadcn/ui** (added with the `shadcn` CLI), never written from scratch when shadcn has one: Sidebar, Tabs, Command, Dialog/Sheet, Dropdown Menu, Data Table, Form (React Hook Form + the Zod schemas in `packages/contracts`), Chart, Sonner, Skeleton, blocks. A new component needs a reason in the increment plan. shadcn's CSS variables map to the tokens below; light and dark themes.
 - Colours, spacing, radii and fonts come from `packages/ui/src/tokens.css` only. Tailwind's default palette is switched off, so an off-palette colour class doesn't exist.
 - WCAG 2.2 AA, mobile-first, touch targets ≥ 44 px, `prefers-reduced-motion` respected.
 - Budgets: landing ≤ 100 KB JS gzip, dashboard initial ≤ 250 KB. Monaco lazy-loaded.

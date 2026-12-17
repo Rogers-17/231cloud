@@ -80,9 +80,27 @@ All settings are in `.env` (copied from `.env.example`). Development defaults us
 - **`TRUST_PROXY_HOPS`:** leave at `0` locally. In production it is the number of our own proxies in front of the API (CloudFront plus the load balancer), so rate limits see the real client IP.
 - **WinAggregator (payments, Phase 4):** `PAYMENT_MODE=test` needs a `wk_test_…` key and the webhook secret. Never put a `wk_live_…` key in a development `.env`.
 
+- **`SESSION_SECRET`:** the API refuses to start without one (≥ 32 characters). `pnpm db:start` (and so `pnpm dev`) writes a random one into `.env` the first time, replacing the placeholder; it never overwrites a real value. Changing it signs everyone out of CSRF (they sign in again).
+- **Emails** are written as files to `.data/mail/*.eml` (`MAIL_DRIVER=file`); nothing is sent. Open the newest one to find a verification or reset link: the token is after `#token=`.
+
 Restart `pnpm dev` after editing `.env`.
 
-## 6. Troubleshooting
+## 6. Trying the account API (curl)
+
+With `pnpm dev` running, in a second PowerShell window (`curl.exe`, not `curl`):
+
+```
+curl.exe -i -H "Content-Type: application/json" --data "{\"name\":\"Test User\",\"email\":\"test@example.com\",\"password\":\"a long test password\"}" http://localhost:4000/api/v1/auth/register
+Get-ChildItem .data\mail | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content
+curl.exe -i -H "Content-Type: application/json" --data "{\"token\":\"PASTE-TOKEN\"}" http://localhost:4000/api/v1/auth/verify-email
+curl.exe -i -c jar.txt -H "Content-Type: application/json" --data "{\"email\":\"test@example.com\",\"password\":\"a long test password\"}" http://localhost:4000/api/v1/auth/login
+curl.exe -i -b jar.txt http://localhost:4000/api/v1/me
+curl.exe -i -b jar.txt -X DELETE -H "X-CSRF-Token: PASTE-CSRF-TOKEN" http://localhost:4000/api/v1/me/sessions
+```
+
+Delete `jar.txt` afterwards: it holds a live session cookie.
+
+## 7. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -98,6 +116,6 @@ Restart `pnpm dev` after editing `.env`.
 | `curl : Cannot find drive. A drive with the name 'http'…` | You're in Windows PowerShell: use `curl.exe` |
 | Ctrl+C left something on port 3000 or 4000 | Find it with `netstat -ano \| findstr :4000` and stop that PID |
 
-## 7. Tests
+## 8. Tests
 
 `pnpm test` runs Vitest across all packages. The global setup starts a temporary PostgreSQL (random port, folder in the system temp directory), applies migrations and installs pg-boss, then removes it after the run. Your development database is never touched.

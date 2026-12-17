@@ -31,6 +31,7 @@
 - Server-side sessions, `__Host-` cookie, rotated on sign-in and privilege change; reset revokes all sessions.
 - CSRF synchronizer token + Origin check on unsafe methods.
 - Rate limits and progressive delays on sign-in, registration, reset and verification; generic error messages (no account enumeration).
+- **Values in use (1.5):** failed sign-ins block an email + IP after 5 in 15 minutes (for 15 minutes), an email after 20 in 24 hours (for 1 hour; a password reset clears it), an IP after 300 an hour; registrations 5 an hour per email and 50 an hour per IP (a campus workshop behind one IP); reset requests 3 an hour per email (silently, still `202`) and 30 per IP; verification resends 5 an hour per account; bad email links 30 per 15 minutes per IP. Passwords are refused when on the local list of common passwords (NCSC list from SecLists, 10+ characters, MIT) or equal to the email. Logs redact passwords, tokens, cookies, `Set-Cookie`, CSRF tokens and password hashes (tested).
 - **Shared IPs:** many Liberian mobile customers reach us through carrier-grade NAT, so hundreds of people can share one IP. Per-IP limits stay generous (API-wide 600/minute) and only stop floods; strict limits key on the account or email address. Trust `X-Forwarded-For` only for our own proxies (`TRUST_PROXY_HOPS`), never by default.
 - **Admins:** separate role, MFA required (TOTP; WebAuthn later), shorter sessions, IP-logged actions, every action in `audit_logs`.
 
