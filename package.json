@@ -1,0 +1,45 @@
+{
+  "name": "231cloud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12 <27"
+  },
+  "scripts": {
+    "dev": "pnpm db:start && concurrently -n api,worker,web -c blue,magenta,green \"pnpm --filter @231cloud/api dev\" \"pnpm --filter @231cloud/worker dev\" \"pnpm --filter @231cloud/web dev\"",
+    "db:start": "node scripts/db-start.ts",
+    "db:stop": "node scripts/db-stop.ts",
+    "db:status": "node scripts/db-status.ts",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db-migrate.ts",
+    "db:generate": "pnpm --filter @231cloud/db generate",
+    "db:reset": "node --env-file-if-exists=.env scripts/db-reset.ts",
+    "build": "pnpm -r build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "@next/eslint-plugin-next": "16.5.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  },
+  "dependencies": {
+    "@231cloud/db": "workspace:*",
+    "@231cloud/jobs": "workspace:*"
+  }
+}

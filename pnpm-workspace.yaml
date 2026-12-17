@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts allowed to run (pnpm blocks all others). Reviewed 2026-12-17:
+# esbuild checks its native binary; @embedded-postgres/windows-x64 restores symlinks.
+allowBuilds:
+  esbuild: true
+  '@embedded-postgres/windows-x64': true
+
+minimumReleaseAgeExclude:
+  - '@next/eslint-plugin-next@16.5.3'
+  - next@16.5.3
+  - pg-boss@12.42.2
