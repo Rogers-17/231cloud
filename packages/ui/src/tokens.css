@@ -1,0 +1,78 @@
+/* 231Cloud design tokens (docs/BRAND_GUIDELINES.md §6). The only source of colours. */
+:root {
+  --color-ink-900: #14182b;
+  --color-ink-700: #2b3048;
+  --color-laterite-50: #fbefe6;
+  --color-laterite-500: #d9541e;
+  --color-laterite-600: #b93e14;
+  --color-laterite-700: #94310f;
+  --color-palm-50: #e6f2ec;
+  --color-palm-700: #0e6b4f;
+  --color-sunrise-400: #f2b705;
+  --color-sand-50: #fbf6ef;
+  --color-white: #ffffff;
+  --color-stone-200: #e8e2d8;
+  --color-stone-500: #8a8275;
+  --color-stone-600: #6b6459;
+  --color-success: #157f3d;
+  --color-warning: #b45309;
+  --color-danger: #b42318;
+  --color-info: #1d5fbf;
+
+  --bg: var(--color-sand-50);
+  --surface: var(--color-white);
+  --text: var(--color-ink-900);
+  --text-muted: var(--color-stone-600);
+  --border: var(--color-stone-200);
+  --border-field: var(--color-stone-500);
+  --primary: var(--color-laterite-600);
+  --primary-hover: var(--color-laterite-700);
+  --on-primary: #ffffff;
+  --secondary: var(--color-palm-700);
+  --accent: var(--color-sunrise-400);
+  --focus: var(--color-laterite-600);
+
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(20, 24, 43, 0.08);
+  --shadow-2: 0 6px 20px rgba(20, 24, 43, 0.12);
+  --ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme='dark'] {
+  --bg: #0e1120;
+  --surface: #171b2e;
+  --surface-raised: #1f2439;
+  --text: #eceaf4;
+  --text-muted: #a8aabd;
+  --border: #2a2f45;
+  --border-field: #6b6f86;
+  --primary: #f07a45;
+  --primary-hover: #f59466;
+  --on-primary: #0e1120;
+  --secondary: #3cc59a;
+  --accent: #f5c84c;
+  --focus: #f07a45;
+  --shadow-1: none;
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
