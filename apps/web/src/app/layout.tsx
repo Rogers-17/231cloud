@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
 
-// Self-hosted Bricolage Grotesque (OFL-1.1): no request to Google at runtime.
+// Self-hosted Bricolage Grotesque (OFL-1.1): no request to Google at runtime. Used for the
+// wordmark and landing-page headings only; the app uses the system font stack.
 const display = localFont({
   src: '../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
   variable: '--font-display-loaded',
@@ -17,10 +19,23 @@ export const metadata: Metadata = {
     'Build a website with AI or paste your code, publish it in seconds, and pay in LRD.',
 };
 
+/**
+ * Root layout: theme only, so the landing page stays light. Toasts and tooltips are added by
+ * the layouts that use them (`design/layout.tsx`; the dashboard layout in 1.8).
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-LR" className={display.variable}>
-      <body className="min-h-dvh bg-bg text-text antialiased">{children}</body>
+    <html lang="en-LR" className={display.variable} suppressHydrationWarning>
+      <body className="min-h-dvh antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

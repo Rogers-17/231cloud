@@ -1,6 +1,9 @@
 'use client';
 
 import { healthResponseSchema, type Health } from '@231cloud/contracts/health';
+import { Card, CardContent, CardHeader, CardTitle } from '@231cloud/ui/components/card';
+import { Skeleton } from '@231cloud/ui/components/skeleton';
+import { StatusDot } from '@231cloud/ui/components/status-dot';
 import { useEffect, useState } from 'react';
 
 type State =
@@ -32,26 +35,30 @@ export function HealthStatus() {
     return () => controller.abort();
   }, []);
 
-  if (state.kind === 'loading') return <p role="status">Checking…</p>;
+  if (state.kind === 'loading') return <Skeleton className="h-40 w-full" />;
   if (state.kind === 'error')
     return (
-      <p role="alert" className="text-danger">
+      <p role="alert" className="text-sm text-destructive">
         {state.message}
       </p>
     );
 
   const ok = state.health.status === 'ok';
   return (
-    <section
-      aria-live="polite"
-      className="rounded-md border border-border bg-surface p-6"
-    >
-      <p className={`mb-4 font-semibold ${ok ? 'text-success' : 'text-danger'}`}>
-        {ok ? 'All systems working' : 'Something is down'} (HTTP {state.httpStatus})
-      </p>
-      <pre className="overflow-x-auto font-mono text-sm">
-        {JSON.stringify(state.health, null, 2)}
-      </pre>
-    </section>
+    <Card aria-live="polite">
+      <CardHeader>
+        <CardTitle>
+          <StatusDot
+            status={ok ? 'live' : 'failed'}
+            label={`${ok ? 'All systems working' : 'Something is down'} (HTTP ${state.httpStatus})`}
+          />
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <pre className="overflow-x-auto font-mono text-sm">
+          {JSON.stringify(state.health, null, 2)}
+        </pre>
+      </CardContent>
+    </Card>
   );
 }
