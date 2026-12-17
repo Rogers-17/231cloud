@@ -87,18 +87,18 @@ Restart `pnpm dev` after editing `.env`.
 
 ## 6. Trying the account API (curl)
 
-With `pnpm dev` running, in a second PowerShell window (`curl.exe`, not `curl`):
+With `pnpm dev` running, in a second **Windows PowerShell** window from the repository folder (`curl.exe`, not `curl`). The JSON body is piped into curl (`--data-binary "@-"` reads it from the pipe): Windows PowerShell 5.1 breaks JSON that is passed as an argument, splitting it at every space, whichever quotes you use.
 
 ```
-curl.exe -i -H "Content-Type: application/json" --data "{\"name\":\"Test User\",\"email\":\"test@example.com\",\"password\":\"a long test password\"}" http://localhost:4000/api/v1/auth/register
+'{"name":"Test User","email":"test@example.com","password":"a long test password"}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://localhost:4000/api/v1/auth/register
 Get-ChildItem .data\mail | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content
-curl.exe -i -H "Content-Type: application/json" --data "{\"token\":\"PASTE-TOKEN\"}" http://localhost:4000/api/v1/auth/verify-email
-curl.exe -i -c jar.txt -H "Content-Type: application/json" --data "{\"email\":\"test@example.com\",\"password\":\"a long test password\"}" http://localhost:4000/api/v1/auth/login
+'{"token":"PASTE-TOKEN"}' | curl.exe -i -H "Content-Type: application/json" --data-binary "@-" http://localhost:4000/api/v1/auth/verify-email
+'{"email":"test@example.com","password":"a long test password"}' | curl.exe -i -c jar.txt -H "Content-Type: application/json" --data-binary "@-" http://localhost:4000/api/v1/auth/login
 curl.exe -i -b jar.txt http://localhost:4000/api/v1/me
 curl.exe -i -b jar.txt -X DELETE -H "X-CSRF-Token: PASTE-CSRF-TOKEN" http://localhost:4000/api/v1/me/sessions
 ```
 
-Delete `jar.txt` afterwards: it holds a live session cookie.
+`PASTE-TOKEN` is the text after `#token=` in the email's link; `PASTE-CSRF-TOKEN` is `csrfToken` from the `GET /me` response. In Git Bash, put the JSON in single quotes after `--data` instead of piping it. Delete `jar.txt` afterwards: it holds a live session cookie.
 
 ## 7. Troubleshooting
 
@@ -114,6 +114,7 @@ Delete `jar.txt` afterwards: it holds a live session cookie.
 | `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | pnpm 12 refuses packages less than a day old (supply-chain safety). Pin the previous version, or wait a day |
 | "Access is denied" while reinstalling packages | PostgreSQL runs from `node_modules`: `pnpm db:stop` first |
 | `curl : Cannot find drive. A drive with the name 'http'…` | You're in Windows PowerShell: use `curl.exe` |
+| curl says `Could not resolve host`, or the API answers "The request body is not valid JSON." | Windows PowerShell split the JSON argument: pipe the body in, as in §6 |
 | Ctrl+C left something on port 3000 or 4000 | Find it with `netstat -ano \| findstr :4000` and stop that PID |
 
 ## 8. Tests
