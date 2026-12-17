@@ -6,7 +6,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { csrfTokenValid, originCheck } from './auth/csrf.ts';
 import { createSessionService } from './auth/session.ts';
-import { createApiRouter, type ApiRouter } from './http/define-route.ts';
+import { createApiRouter, type ApiRouter, type RouteInfo } from './http/define-route.ts';
 import { requireJson } from './http/require-json.ts';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.ts';
 import { resolveRequestId } from './middleware/request-id.ts';
@@ -21,8 +21,11 @@ import { createAuthService } from './modules/auth/service.ts';
 import { registerAuthRoutes } from './modules/auth/router.ts';
 import { createMeService } from './modules/me/service.ts';
 import { registerMeRoutes } from './modules/me/router.ts';
+import { createOrganizationService } from './modules/organizations/service.ts';
+import { registerOrganizationRoutes } from './modules/organizations/router.ts';
 import { registerHealthRoute, type HealthDeps } from './routes/health.ts';
 import { mountOpenApiRoute } from './routes/openapi.ts';
+import { authorizeOrganization } from './tenancy/membership.ts';
 
 export const API_BASE = '/api/v1';
 
@@ -55,6 +58,8 @@ export interface AppDeps {
 export interface ApiApp {
   app: Express;
   openApiDocument: () => OpenApiDocument;
+  /** Every API route with its auth and organization settings (tenancy tests). */
+  routes: () => readonly RouteInfo[];
 }
 
 export function createApp(deps: AppDeps): ApiApp {
@@ -90,6 +95,7 @@ export function createApp(deps: AppDeps): ApiApp {
   const api = createApiRouter(registry, API_BASE, {
     authenticate: sessions.authenticate,
     csrfTokenValid,
+    authorizeOrganization: (input) => authorizeOrganization(deps.db, input),
   });
   api.router.use(
     rateLimit(deps.limiterFactory, {
@@ -110,6 +116,10 @@ export function createApp(deps: AppDeps): ApiApp {
     }),
   );
   registerMeRoutes(api, createMeService({ db: deps.db, now }));
+  registerOrganizationRoutes(
+    api,
+    createOrganizationService({ db: deps.db, limiterFactory: deps.limiterFactory }),
+  );
   deps.registerRoutes?.(api);
 
   let cached: OpenApiDocument | undefined;
@@ -119,5 +129,5 @@ export function createApp(deps: AppDeps): ApiApp {
   app.use(API_BASE, api.router);
   app.use(notFoundHandler);
   app.use(errorHandler);
-  return { app, openApiDocument };
+  return { app, openApiDocument, routes: api.routes };
 }
