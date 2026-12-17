@@ -4,7 +4,15 @@ export type OpenApiDocument = ReturnType<OpenApiGeneratorV31['generateDocument']
 
 /** Shared schemas become named components through Zod's `.meta({ id })` in packages/contracts. */
 export function createRegistry(): OpenAPIRegistry {
-  return new OpenAPIRegistry();
+  const registry = new OpenAPIRegistry();
+  registry.registerComponent('securitySchemes', 'sessionCookie', {
+    type: 'apiKey',
+    in: 'cookie',
+    name: '__Host-sid',
+    description:
+      'Set by POST /auth/login. Unsafe methods also need the X-CSRF-Token header.',
+  });
+  return registry;
 }
 
 export function buildDocument(

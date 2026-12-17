@@ -1,7 +1,11 @@
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import type { Db } from '@231cloud/db/client';
+import type { JobSender } from '@231cloud/jobs/boss';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import { csrfTokenValid, originCheck } from './auth/csrf.ts';
+import { createSessionService } from './auth/session.ts';
 import { createApiRouter, type ApiRouter } from './http/define-route.ts';
 import { requireJson } from './http/require-json.ts';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.ts';
@@ -13,6 +17,10 @@ import {
 } from './openapi/registry.ts';
 import type { LimiterFactory } from './rate-limit/limiter.ts';
 import { rateLimit } from './rate-limit/middleware.ts';
+import { createAuthService } from './modules/auth/service.ts';
+import { registerAuthRoutes } from './modules/auth/router.ts';
+import { createMeService } from './modules/me/service.ts';
+import { registerMeRoutes } from './modules/me/router.ts';
 import { registerHealthRoute, type HealthDeps } from './routes/health.ts';
 import { mountOpenApiRoute } from './routes/openapi.ts';
 
@@ -25,6 +33,15 @@ export interface AppDeps {
   logger: Logger;
   health: HealthDeps;
   limiterFactory: LimiterFactory;
+  db: Db;
+  /** Enqueues jobs (emails) inside database transactions. */
+  jobs: JobSender;
+  /** Signs CSRF tokens (≥ 32 characters). */
+  sessionSecret: string;
+  /** The web app's URL: the only Origin allowed on unsafe requests. */
+  appUrl: string;
+  /** Clock (tests move it to check expiry). */
+  now?: () => Date;
   /** Proxies in front of the API whose X-Forwarded-For we trust (0 = none). */
   trustProxyHops?: number;
   /** Serve GET /api/v1/openapi.json (never in production). */
@@ -63,8 +80,17 @@ export function createApp(deps: AppDeps): ApiApp {
   app.use(requireJson);
   app.use(express.json({ limit: '1mb' }));
 
+  const now = deps.now ?? (() => new Date());
+  const sessions = createSessionService({
+    db: deps.db,
+    sessionSecret: deps.sessionSecret,
+    now,
+  });
   const registry = createRegistry();
-  const api = createApiRouter(registry, API_BASE);
+  const api = createApiRouter(registry, API_BASE, {
+    authenticate: sessions.authenticate,
+    csrfTokenValid,
+  });
   api.router.use(
     rateLimit(deps.limiterFactory, {
       ...API_IP_LIMIT,
@@ -72,7 +98,18 @@ export function createApp(deps: AppDeps): ApiApp {
       skip: (req) => api.isRateLimitExempt(req.path),
     }),
   );
+  api.router.use(originCheck(deps.appUrl));
   registerHealthRoute(api, deps.health);
+  registerAuthRoutes(
+    api,
+    createAuthService({
+      db: deps.db,
+      jobs: deps.jobs,
+      sessions,
+      limiterFactory: deps.limiterFactory,
+    }),
+  );
+  registerMeRoutes(api, createMeService({ db: deps.db, now }));
   deps.registerRoutes?.(api);
 
   let cached: OpenApiDocument | undefined;

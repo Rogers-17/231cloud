@@ -1,5 +1,5 @@
-import { createPool } from '@231cloud/db/client';
-import { jobsInstalled } from '@231cloud/jobs/boss';
+import { createDb, createPool } from '@231cloud/db/client';
+import { createBoss, jobsInstalled } from '@231cloud/jobs/boss';
 import { ConfigError } from '@231cloud/config/env';
 import pkg from '../package.json' with { type: 'json' };
 import { createApp } from './app.ts';
@@ -23,8 +23,22 @@ const pool = createPool(config.DATABASE_URL, {
   onError: (err) => logger.warn({ err }, 'idle database client error'),
 });
 
+// Sends jobs only: no scheduler, supervisor or workers in the API process.
+const boss = createBoss(config.DATABASE_URL, {
+  supervise: false,
+  schedule: false,
+  registerInstance: false,
+  max: 2,
+});
+boss.on('error', (err) => logger.warn({ err }, 'pg-boss error'));
+await boss.start();
+
 const { app } = createApp({
   logger,
+  db: createDb(pool),
+  jobs: boss,
+  sessionSecret: config.SESSION_SECRET,
+  appUrl: config.APP_URL,
   limiterFactory: postgresLimiterFactory(pool),
   trustProxyHops: config.TRUST_PROXY_HOPS,
   exposeOpenApi: config.NODE_ENV !== 'production',
@@ -54,7 +68,10 @@ function shutdown(signal: string): void {
   stopping = true;
   logger.info({ signal }, 'api stopping');
   server.close(() => {
-    void pool.end().finally(() => process.exit(0));
+    void boss
+      .stop({ graceful: false })
+      .then(() => pool.end())
+      .finally(() => process.exit(0));
   });
   setTimeout(() => process.exit(1), 10_000).unref();
 }

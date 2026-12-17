@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { parseEnv } from '@231cloud/config/env';
+import { isPlaceholder, parseEnv } from '@231cloud/config/env';
 import { runtimeEnvSchema } from '@231cloud/config/runtime';
 
 const apiEnvSchema = runtimeEnvSchema.and(
@@ -9,6 +9,12 @@ const apiEnvSchema = runtimeEnvSchema.and(
     API_HOST: z.union([z.ipv4(), z.literal('localhost')]).default('127.0.0.1'),
     // Proxies in front of the API whose X-Forwarded-For is trusted for the client IP.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    // Signs CSRF tokens. `pnpm db:start` fills it locally; Secrets Manager in production.
+    SESSION_SECRET: z
+      .string({ error: 'is required (pnpm db:start fills it locally)' })
+      .trim()
+      .min(32, 'must be at least 32 characters (pnpm db:start fills it locally)')
+      .refine((v) => !isPlaceholder(v), 'must be a random value, not the placeholder'),
   }),
 );
 

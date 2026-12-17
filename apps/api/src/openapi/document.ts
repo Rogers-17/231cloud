@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { createDb, createPool } from '@231cloud/db/client';
 import { pino } from 'pino';
 import pkg from '../../package.json' with { type: 'json' };
 import { createApp } from '../app.ts';
@@ -17,6 +18,11 @@ export function currentOpenApiDocument(): OpenApiDocument {
     logger: pino({ level: 'silent' }),
     health: { version: pkg.version, checks: { database: idle, jobs: idle } },
     limiterFactory: memoryLimiterFactory,
+    // Never connects: routes are only registered, not called.
+    db: createDb(createPool('postgres://openapi@127.0.0.1:1/openapi')),
+    jobs: { send: async () => null },
+    sessionSecret: 'openapi-document-generation-only-0000',
+    appUrl: 'http://localhost:3000',
   }).openApiDocument();
 }
 
