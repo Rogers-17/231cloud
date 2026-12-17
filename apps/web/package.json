@@ -1,0 +1,26 @@
+{
+  "name": "@231cloud/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@231cloud/contracts": "workspace:*",
+    "@231cloud/ui": "workspace:*",
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}
