@@ -1,7 +1,10 @@
 import { sql } from 'drizzle-orm';
 import type pg from 'pg';
 import { fromDrizzle, PgBoss, type ConstructorOptions, type Db } from 'pg-boss';
-import { QUEUES } from './queues.ts';
+
+/** What the API needs from pg-boss: enqueue only (it never works jobs). */
+export type JobSender = Pick<PgBoss, 'send'>;
+import { QUEUE_OPTIONS } from './queues.ts';
 
 export const JOBS_SCHEMA = 'pgboss';
 
@@ -26,7 +29,23 @@ export async function installJobs(connectionString: string): Promise<void> {
   });
   await boss.start();
   try {
-    for (const name of Object.values(QUEUES)) await boss.createQueue(name);
+    for (const { name, options } of QUEUE_OPTIONS) {
+      if (await boss.getQueue(name)) {
+        // Policy, dead letter and max delay are fixed at creation; the rest can change.
+        const {
+          policy: _p,
+          deadLetter: _d,
+          retryDelayMax: _m,
+          heartbeatSeconds: _h,
+          partition: _x,
+          ...rest
+        } = options;
+        // pg-boss refuses an update with nothing in it (e.g. the heartbeat queue).
+        if (Object.keys(rest).length > 0) await boss.updateQueue(name, rest);
+      } else {
+        await boss.createQueue(name, options);
+      }
+    }
   } finally {
     await boss.stop({ graceful: false });
   }

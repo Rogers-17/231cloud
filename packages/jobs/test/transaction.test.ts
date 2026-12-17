@@ -1,7 +1,8 @@
 import { createDb, createPool } from '@231cloud/db/client';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { createBoss, jobsDb, jobsInstalled } from '../src/boss.ts';
+import { createBoss, installJobs, jobsDb, jobsInstalled } from '../src/boss.ts';
+import { QUEUES } from '../src/queues.ts';
 
 const QUEUE = 'test.transactional';
 const pool = createPool(inject('databaseUrl'));
@@ -26,6 +27,12 @@ afterAll(async () => {
 class Rollback extends Error {}
 
 describe('transactional enqueue (ARCHITECTURE §7)', () => {
+  it('installs again on an existing database without errors (db:migrate twice)', async () => {
+    await expect(installJobs(inject('databaseUrl'))).resolves.toBeUndefined();
+    const queue = await boss.getQueue(QUEUES.authEmail);
+    expect(queue).toMatchObject({ retryLimit: 4, deadLetter: QUEUES.emailDeadLetter });
+  });
+
   it('reports the pg-boss schema as installed', async () => {
     expect(await jobsInstalled(pool)).toBe(true);
   });
