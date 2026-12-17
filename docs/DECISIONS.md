@@ -20,6 +20,7 @@
 | X-12 | **AI provider: Google Gemini API** (`@google/genai`), not Amazon Bedrock | 2026-12-17 | Owner |
 | X-13 | Customer site addresses: **`<slug>.site.231cloud.online`** (`site.` and `preview.` on the Public Suffix List) | 2026-12-17 | Owner |
 | X-14 | Increment 1.1 tooling: the API, worker and scripts run TypeScript directly on Node (no build step); pnpm 12's one-day release-age policy kept (Next.js pinned to 16.5.2); pg-boss's own `fromDrizzle` adapter for transactional enqueue; Markdown left out of Prettier | 2026-12-17 | Agent (for owner review) |
+| X-15 | Increment 1.3 schema choices: UUID v7 keys from PostgreSQL 18 (`uuidv7()`), statuses as `text` + `CHECK`, token hashes only, append-only `audit_logs` by trigger, one personal org per user (`ON DELETE RESTRICT`), phone optional and not unique, sessions idle 14 days / absolute 30 days (proposed) | 2026-12-17 | Owner approved the 1.3 plan |
 
 ## Open: need the owner
 
@@ -47,6 +48,7 @@
 | D-21 | Customer data location statement (AWS EU region) | — | State clearly in the privacy policy; confirm Liberian requirements (D-14) | Phase 6 |
 | D-23 | Refunds and payouts | App calls WinAggregator payouts; admin refunds in the provider dashboard | **Dashboard only at MVP**: API payouts leave immediately with no approval, so a leaked key could drain the balance | Phase 4 |
 | D-24 | Card payments (WinAggregator cards are **USD only**) | Skip; offer USD cards | **Skip at MVP**: conflicts with LRD-only pricing (X-02) | Phase 4 |
+| **D-25** | Retention of session records (IP address, browser) and audit logs | — | Delete expired or revoked sessions after **30 days**; keep audit logs **2 years**, billing-related entries as long as financial records (D-14). Purge jobs come later; the schema already allows them (1.3) | Before public beta (Phase 5) |
 
 ## Assumptions made in the drafts (correct me if wrong)
 

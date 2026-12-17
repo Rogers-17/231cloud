@@ -22,7 +22,7 @@ Size: S ≤ 1 day · M 2–4 days · L 1–2 weeks. Priority: P0 must-have for t
 
 ## Phase 1: Foundation (weeks 2–4) ← **we are here**
 
-**Status (17 Dec 2026):** 1.1 + 1.2 ✅ done (plan `prompts/1.1-monorepo-and-local-stack.md`). Also delivered early from 1.3/1.4: Drizzle client and migrator, first migration (extensions), request IDs, Pino, error envelope, health check, security headers. **Next: 1.3** (tables users, sessions, email_tokens, organizations, memberships, audit_logs).
+**Status (17 Dec 2026):** 1.1 + 1.2 ✅ done (plan `prompts/1.1-monorepo-and-local-stack.md`). Also delivered early from 1.3/1.4: Drizzle client and migrator, first migration (extensions), request IDs, Pino, error envelope, health check, security headers. 1.3 ✅ done 17 Dec 2026: tables users, sessions, email_tokens, organizations, memberships, audit_logs (append-only), sample seed. **Next: 1.4** (rest of the API skeleton: Zod validation, OpenAPI, rate limiter), then **1.5** auth.
 
 | # | Increment | Size | P | Depends on |
 |---|---|---|---|---|
@@ -104,4 +104,4 @@ Phone OTP sign-in, form submissions service, import from URL, GitHub deploys and
 
 ## Next increment
 
-**1.3: database schema for accounts and organizations.** 1.1 + 1.2 (monorepo, local stack without Docker, pg-boss, health check) were done on 17 Dec 2026; see `docs/DEVELOPMENT.md`.
+**1.4: API skeleton completion** (Zod request validation, OpenAPI document, PostgreSQL-backed rate limiter), then **1.5: auth**. Done so far: 1.1 + 1.2 (monorepo, local stack, pg-boss, health check) and 1.3 (accounts schema), 17 Dec 2026.

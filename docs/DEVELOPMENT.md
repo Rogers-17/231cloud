@@ -20,6 +20,7 @@ cp .env.example .env
 pnpm install
 pnpm db:start      # first run: creates .data/postgres, a random password, the database, and fills DATABASE_URL in .env
 pnpm db:migrate    # Drizzle migrations + pg-boss schema
+pnpm db:seed       # optional: 3 sample accounts (Sample: Kollie's Cookshop, …) on example.com
 pnpm dev           # API :4000, worker, web :3000
 ```
 
@@ -48,7 +49,8 @@ Right after `pnpm dev` starts, or while `node --watch` restarts the API after a 
 | `pnpm dev` | Starts PostgreSQL if needed, then the API, worker and web app together |
 | `pnpm db:start` · `db:stop` · `db:status` | Local PostgreSQL on `127.0.0.1:5433` |
 | `pnpm db:migrate` | Applies Drizzle migrations, then installs or updates the pg-boss schema |
-| `pnpm db:generate` | Generates a migration from schema changes (`packages/db/src/schema`) |
+| `pnpm db:generate` | Generates a migration from schema changes (`packages/db/src/schema`). Pass a name: `pnpm db:generate --name projects`. Read the SQL before applying it |
+| `pnpm db:seed` | Adds 3 **sample** accounts with personal organizations (`@example.com`, names start with "Sample:"). Safe to run twice; refuses non-local databases. They can't sign in until increment 1.5 |
 | `pnpm db:reset` | Deletes and recreates the **local** database `cloud231_dev` (refuses any non-local `DATABASE_URL`) |
 | `pnpm test` | All tests. Starts its own throwaway PostgreSQL on a random port |
 | `pnpm lint` · `pnpm typecheck` · `pnpm format` · `pnpm format:check` | As named |
