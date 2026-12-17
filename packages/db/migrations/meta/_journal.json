@@ -8,6 +8,20 @@
       "when": 1797520147950,
       "tag": "0000_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797523253304,
+      "tag": "0001_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797523265488,
+      "tag": "0002_account_triggers",
+      "breakpoints": true
     }
   ]
 }
