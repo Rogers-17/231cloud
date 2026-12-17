@@ -69,6 +69,7 @@ Run `pnpm lint && pnpm typecheck && pnpm test` before every commit.
 | Database files, logs, generated password | `.data/postgres/`, `.data/postgres.log`, `.data/postgres-credentials.json` |
 | Stored files (local storage driver) | `.data/storage/` |
 | Emails (file mail driver: nothing is sent) | `.data/mail/*.eml` (open with any mail app) |
+| Design preview (every token and component, both looks, light and dark; 404 in production) | http://localhost:3000/design |
 
 `.data/` and `.env` are git-ignored. Deleting `.data/` resets everything; run `pnpm db:start` and `pnpm db:migrate` again.
 

@@ -57,7 +57,7 @@ flowchart TD
 | `packages/db` | Drizzle ORM + drizzle-kit, `postgres` driver | Schema, migrations, seed, tenant-scoped query helpers |
 | `packages/contracts` | Zod | Request/response schemas and shared types (API ↔ web ↔ worker) |
 | `packages/providers` | Interfaces + adapters | `AiProvider`, `PaymentProvider`, `DomainRegistrar`, `DnsProvider`, `ObjectStorage`, `EdgeRouter`, `Mailer` |
-| `packages/ui` | React + Tailwind | Design tokens and components from `BRAND_GUIDELINES.md` |
+| `packages/ui` | React + Tailwind 4 + shadcn/ui (Base UI primitives) | Design tokens (app and brand looks, light and dark), shadcn/ui components, logo and status dot (1.7) |
 | `packages/config` | — | ESLint, Prettier, tsconfig, Vitest presets |
 | `infra/` | Terraform (D-15) | AWS resources, per environment |
 

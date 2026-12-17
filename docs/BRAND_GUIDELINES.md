@@ -122,6 +122,24 @@ Inspired by Liberian daylight: **laterite** (red-earth roads), **palm** green, *
 | Dark: ink text on primary button | 6.8 | AA |
 | Success / warning / danger / info on white | 5.1 / 5.0 / 6.6 / 6.1 | AA |
 
+### 4.4 App look (dashboard, admin, sign-in)
+
+The product screens follow the Vercel dashboard's look (DECISIONS X-17): neutral, high-contrast surfaces with thin borders. Our identity stays: the logo, the name and **laterite as the accent** (links, focus ring, selected marks, first chart colour), never large areas. Primary buttons are near-black on light, near-white on dark.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `gray-50` / page | `#F9F9FB` | `#0C0D14` | Page behind cards, sidebar |
+| `background`, `card` | `#FFFFFF` | `#0C0D14` / `#161824` | Surfaces |
+| `gray-100` / muted | `#F2F3F6` | `#1D2030` | Hover, tabs track, secondary buttons |
+| `gray-200` / border | `#E6E7EC` | `#2A2D3B` | Dividers, card borders (decorative) |
+| `gray-500` / input | `#787C8E` | `#6B6F86` | Form field borders (≥ 3:1) |
+| `gray-600` / muted text | `#5B5F71` | `#A6A9B9` | Captions, secondary text |
+| `gray-950` / text, primary | `#0C0D14` | `#EDEEF3` | Text, primary buttons |
+| accent (link, ring) | laterite-600 `#B93E14` | `#F07A45` | Links, focus, selected |
+| status dots | palm `#0E6B4F`, warning `#B45309`, danger `#B42318`, gray-500 | `#3CC59A`, `#F5C84C`, `#F97066`, `#A6A9B9` | Live, building, failed, queued (always with a label) |
+
+All pairs are checked automatically (`packages/ui/test/contrast.test.ts`); the live ratios are on the `/design` preview page.
+
 **Proportion:** about 60% sand/white, 25% ink, 10% laterite, 5% sunrise and palm. Status colours are for status only. **Never** put laterite text on ink (3.2:1).
 
 ## 5. Typography
@@ -138,7 +156,7 @@ Inspired by Liberian daylight: **laterite** (red-earth roads), **palm** green, *
 
 ## 6. Design tokens
 
-Implemented in `packages/ui` as CSS variables + Tailwind theme (Phase 1). Source values:
+Implemented in `packages/ui/src/tokens.css` (increment 1.7), which is the source of truth: the brand palette below, the app-look greys (§4.4) and shadcn/ui's variable names (`--background`, `--primary`, `--muted-foreground`, `--ring`, …) for the app look (default), the brand look (`.brand`) and dark mode (`.dark`). Original brand values:
 
 ```css
 :root {
@@ -205,6 +223,8 @@ Implemented in `packages/ui` as CSS variables + Tailwind theme (Phase 1). Source
 | "Unlimited bandwidth!" | "Up to 50 GB of visits a month. Enough for about 50,000 page views." *(after benchmarking)* |
 
 ## 10. Components
+
+Components are **shadcn/ui** components (DECISIONS X-17) themed by the tokens; the specs below say how they should look in the brand look and guide their styling. The app look uses shadcn's denser sizes (32–36 px controls), as on the Vercel dashboard, while keeping touch targets usable on phones.
 
 | Component | Spec |
 |---|---|

@@ -90,9 +90,15 @@ packages/ui         design tokens (tokens.css) and shared components
 
 - **Dashboard and admin follow the Vercel dashboard's layout and feel** (X-17): top bar with organization/project switcher, tabs below it, centred content, dense cards and lists, neutral monochrome surfaces with thin borders, command menu, toasts. Identity stays 231Cloud: never use Vercel's logo, marks, product names, illustrations, text or files. The marketing landing page follows `BRAND_GUIDELINES.md` instead.
 - **Components come from shadcn/ui** (added with the `shadcn` CLI), never written from scratch when shadcn has one: Sidebar, Tabs, Command, Dialog/Sheet, Dropdown Menu, Data Table, Form (React Hook Form + the Zod schemas in `packages/contracts`), Chart, Sonner, Skeleton, blocks. A new component needs a reason in the increment plan. shadcn's CSS variables map to the tokens below; light and dark themes.
-- Colours, spacing, radii and fonts come from `packages/ui/src/tokens.css` only. Tailwind's default palette is switched off, so an off-palette colour class doesn't exist.
+- **Adding a shadcn component:** from `packages/ui`, run `pnpm dlx shadcn@latest add <name>` (or from the repo root `pnpm dlx shadcn@latest add <name> -c apps/web` for blocks, whose app-specific parts go to `apps/web/src/components/`). Shared components land in `packages/ui/src/components/` and are imported as `@231cloud/ui/components/<name>`. Primitives are **Base UI** (`style: base-nova` in both `components.json` files). After adding: `pnpm lint --fix` and `pnpm format` (the CLI writes its own style), pin any new dependency to an exact version in `packages/ui`, and check that nothing was added to `apps/web/package.json` by mistake.
+- `cn()` comes from shadcn's `cn` package (re-exported by `@231cloud/ui/lib/utils`).
+- **Written by us** (shadcn has nothing close): `Logo`/`LogoMark`, `StatusDot` (always with a text label), `ThemeToggle`. Anything else new needs a reason in the increment plan.
+- **Looks:** the app look is the default (dashboard, admin, sign-in). Wrap the landing page in `.brand` for the brand look. Dark mode is the `.dark` class on `<html>` (next-themes, default "system").
+- **Providers:** the root layout only has the theme provider. `TooltipProvider` and `<Toaster />` belong in the layouts that use them (the dashboard layout), so the landing page doesn't load them.
+- Colours, radii and fonts come from `packages/ui/src/tokens.css` only. Tailwind's default palette is switched off, so an off-palette colour class doesn't exist, and a test fails if a component or the shared CSS contains a raw colour value. Every text and control colour pair is contrast-checked by `packages/ui/test/contrast.test.ts` in all four looks (app/brand × light/dark): add new pairs there.
+- `/design` (development only, 404 in production) shows every token and component; check new components there in both looks and both themes.
 - WCAG 2.2 AA, mobile-first, touch targets ≥ 44 px, `prefers-reduced-motion` respected.
-- Budgets: landing ≤ 100 KB JS gzip, dashboard initial ≤ 250 KB. Monaco lazy-loaded.
+- Budgets: landing ≤ 100 KB JS gzip, dashboard initial ≤ 250 KB. Monaco lazy-loaded. Measured 17 Dec 2026: the Next.js + React runtime alone is about 174 KB gzip, so the landing budget can't be met by a Next.js page (open decision D-26).
 - Fonts are self-hosted (no runtime requests to Google).
 - UI writing follows `BRAND_GUIDELINES.md` §9: `L$1,500`, `17 Dec 2026`, `3:45 PM (Monrovia time)`, `+231 77 000 0000`.
 
