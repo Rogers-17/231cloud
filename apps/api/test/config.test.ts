@@ -3,7 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadApiConfig } from '../src/config.ts';
 
-const base = { DATABASE_URL: 'postgres://u:p@localhost:5433/db' };
+const base = {
+  DATABASE_URL: 'postgres://u:p@localhost:5433/db',
+  SESSION_SECRET: 'test-session-secret-0123456789abcdef',
+};
 
 describe('API configuration', () => {
   it('defaults to 127.0.0.1:4000', () => {
@@ -30,6 +33,16 @@ describe('API configuration', () => {
     );
   });
 
+  it.each([
+    ['missing', undefined],
+    ['the placeholder', 'change-me-to-64-random-characters'],
+    ['too short', 'short-secret'],
+  ])('refuses a SESSION_SECRET that is %s', (_label, value) => {
+    expect(() => loadApiConfig({ ...base, SESSION_SECRET: value })).toThrow(
+      'SESSION_SECRET',
+    );
+  });
+
   it('refuses to start in production with mock payments (acceptance criterion 7)', () => {
     const server = fileURLToPath(new URL('../src/server.ts', import.meta.url));
     const result = spawnSync(process.execPath, [server], {
@@ -40,11 +53,12 @@ describe('API configuration', () => {
         PAYMENT_MODE: 'mock',
       },
       encoding: 'utf8',
-      timeout: 15_000,
+      // Generous: the whole suite runs in parallel and Windows starts Node slowly.
+      timeout: 60_000,
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
       'PAYMENT_MODE: must not be "mock" when NODE_ENV=production',
     );
-  });
+  }, 70_000);
 });
