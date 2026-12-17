@@ -1,8 +1,7 @@
 import { eq } from 'drizzle-orm';
+import { createAccount } from './accounts.ts';
 import { createDb, createPool, type DbExecutor } from './client.ts';
 import { assertLocalDatabaseUrl } from './local-guard.ts';
-import { memberships } from './schema/memberships.ts';
-import { organizations } from './schema/organizations.ts';
 import { users } from './schema/users.ts';
 
 /**
@@ -17,7 +16,7 @@ export const SAMPLE_ACCOUNTS = [
 
 /**
  * Argon2id hashes start with `$argon2id$`, so this value can never match a password: seed
- * accounts can't sign in until increment 1.5 gives them a development password.
+ * accounts can't sign in (use `pnpm db:seed` data only to look at, or register a new account).
  */
 export const UNUSABLE_PASSWORD_HASH = '!no-password-set';
 
@@ -30,28 +29,14 @@ export interface SeedResult {
 export async function seedSampleAccounts(db: DbExecutor): Promise<SeedResult> {
   const result: SeedResult = { created: [], existing: [] };
   for (const account of SAMPLE_ACCOUNTS) {
-    const created = await db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({
-          email: account.email,
-          name: account.name,
-          passwordHash: UNUSABLE_PASSWORD_HASH,
-          emailVerifiedAt: new Date(),
-        })
-        .onConflictDoNothing({ target: users.email })
-        .returning({ id: users.id });
-      if (!user) return false;
-      const [organization] = await tx
-        .insert(organizations)
-        .values({ name: account.name, kind: 'personal', personalOwnerUserId: user.id })
-        .returning({ id: organizations.id });
-      if (!organization) throw new Error('organization insert returned nothing');
-      await tx
-        .insert(memberships)
-        .values({ organizationId: organization.id, userId: user.id, role: 'owner' });
-      return true;
-    });
+    const created = await db.transaction(async (tx) =>
+      createAccount(tx, {
+        email: account.email,
+        name: account.name,
+        passwordHash: UNUSABLE_PASSWORD_HASH,
+        emailVerifiedAt: new Date(),
+      }),
+    );
     (created ? result.created : result.existing).push(account.email);
   }
   return result;
