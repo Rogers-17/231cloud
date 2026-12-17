@@ -50,7 +50,7 @@ Right after `pnpm dev` starts, or while `node --watch` restarts the API after a 
 | `pnpm db:start` · `db:stop` · `db:status` | Local PostgreSQL on `127.0.0.1:5433` |
 | `pnpm db:migrate` | Applies Drizzle migrations, then installs or updates the pg-boss schema |
 | `pnpm db:generate` | Generates a migration from schema changes (`packages/db/src/schema`). Pass a name: `pnpm db:generate --name projects`. Read the SQL before applying it |
-| `pnpm db:seed` | Adds 3 **sample** accounts with personal organizations (`@example.com`, names start with "Sample:"). Safe to run twice; refuses non-local databases. They can't sign in until increment 1.5 |
+| `pnpm db:seed` | Adds 3 **sample** accounts with personal organizations and one sample team organization (`@example.com`, names start with "Sample:"). Safe to run twice; refuses non-local databases. Sample accounts have no password and can't sign in: register your own to try the API |
 | `pnpm db:reset` | Deletes and recreates the **local** database `cloud231_dev` (refuses any non-local `DATABASE_URL`) |
 | `pnpm openapi` | Regenerates `docs/api/openapi.json` from the API routes. Run it after changing a route or contract schema and commit the result (a test fails while it is stale). With `pnpm dev` running, the same document is at `http://localhost:4000/api/v1/openapi.json` |
 | `pnpm test` | All tests. Starts its own throwaway PostgreSQL on a random port |
@@ -99,6 +99,16 @@ curl.exe -i -b jar.txt -X DELETE -H "X-CSRF-Token: PASTE-CSRF-TOKEN" http://loca
 ```
 
 `PASTE-TOKEN` is the text after `#token=` in the email's link; `PASTE-CSRF-TOKEN` is `csrfToken` from the `GET /me` response. In Git Bash, put the JSON in single quotes after `--data` instead of piping it. Delete `jar.txt` afterwards: it holds a live session cookie.
+
+Organizations (signed in with `jar.txt`, email confirmed):
+
+```
+'{"name":"Test Choir"}' | curl.exe -i -b jar.txt -H "Content-Type: application/json" -H "X-CSRF-Token: PASTE-CSRF-TOKEN" --data-binary "@-" http://localhost:4000/api/v1/organizations
+curl.exe -i -b jar.txt http://localhost:4000/api/v1/organizations
+curl.exe -i -b jar.txt http://localhost:4000/api/v1/organizations/PASTE-ORG-ID/members
+```
+
+Another account asking for `PASTE-ORG-ID` gets `404 Organization not found.`
 
 ## 7. Troubleshooting
 

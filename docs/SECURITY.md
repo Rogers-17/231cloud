@@ -16,8 +16,10 @@
 ## 2. Threats and controls
 
 ### 2.1 Tenant isolation
-- Every tenant-owned query goes through repository functions that require `organizationId`; route middleware checks membership and role.
-- An automated test suite tries every route as a user of another organization, and must get 404/403.
+- Every tenant-owned query goes through repository functions that require a `TenantScope`, which only the membership check creates (ESLint blocks building one elsewhere, except the worker and tests); the route helper checks membership and role before validating the request.
+- Outsiders get `404` for a foreign, unknown or malformed organization id, the same answer in every case; members without the permission get `403`.
+- An automated test suite (`apps/api/test/cross-tenant.test.ts`) walks the route catalog and calls every organization route as an outsider, with unknown ids, signed out, without the CSRF token, as each role (expectations derived from the permission matrix) and on a suspended organization. Two guard tests fail when a new parameterized route or a new table doesn't declare how it is scoped.
+- PostgreSQL enforces the ownership rules (at least one owner; personal organizations have only their owner) even for code that bypasses the API.
 - Object keys are never built from user input without normalization; deployments use server-generated IDs.
 
 ### 2.2 Untrusted HTML/JS (customer sites, uploads, AI output)
