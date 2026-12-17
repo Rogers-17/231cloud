@@ -1,0 +1,58 @@
+# Decision log
+
+> Every unresolved item lives here instead of being guessed (README §18). Status: **Proposed** (recommendation waiting for the owner), **Decided** (date + who), **Deferred**. When a decision is made, update this file and, for architecture, add an ADR in `docs/adr/`.
+
+## Decided
+
+| ID | Decision | Date | By |
+|---|---|---|---|
+| X-01 | Node.js + Express + TypeScript + Drizzle; **no NestJS** | 2026-12-17 | Owner (brief) |
+| X-02 | All customer-facing prices, invoices and transactions in **LRD** | 2026-12-17 | Owner |
+| X-03 | **WinAggregator** is the designated payment provider | 2026-12-17 | Owner |
+| X-04 | Core MVP: AI builder, direct HTML publishing, free subdomains, static hosting, domain management | 2026-12-17 | Owner |
+| X-05 | Static sites only at first; no customer server code | 2026-12-17 | Owner (brief) |
+| X-06 | Brand name **231Cloud** (Pepperbird dropped: not available); Bricolage Grotesque kept as display/wordmark font. Trademark and domain checks still to do (`BRAND_GUIDELINES.md` §2.1) | 2026-12-17 | Owner |
+| X-07 | Logo: **concept A, cloud at sunrise** (we finalize the clean vectors ourselves; no designer purchase) | 2026-12-17 | Owner |
+| X-08 | **No Redis/BullMQ:** background jobs on PostgreSQL with **pg-boss**; rate limits and live progress on Postgres too (README §5 changed) | 2026-12-17 | Owner |
+| X-09 | **No Docker for local development:** portable PostgreSQL via a pnpm script, local folder for object storage, console email | 2026-12-17 | Owner |
+| X-10 | WinAggregator merchant API docs received (signed-in docs, summarized in `docs/integrations/WINAGGREGATOR.md`) | 2026-12-17 | Owner |
+| X-11 | Domain **231cloud.online** bought; the only planned purchases are AWS (paid from credits) and domains. No other paid services, tools or consultants | 2026-12-17 | Owner |
+| X-12 | **AI provider: Google Gemini API** (`@google/genai`), not Amazon Bedrock | 2026-12-17 | Owner |
+| X-13 | Customer site addresses: **`<slug>.site.231cloud.online`** (`site.` and `preview.` on the Public Suffix List) | 2026-12-17 | Owner |
+| X-14 | Increment 1.1 tooling: the API, worker and scripts run TypeScript directly on Node (no build step); pnpm 12's one-day release-age policy kept (Next.js pinned to 16.5.2); pg-boss's own `fromDrizzle` adapter for transactional enqueue; Markdown left out of Prettier | 2026-12-17 | Agent (for owner review) |
+
+## Open: need the owner
+
+| ID | Question | Options | Recommendation | Blocks |
+|---|---|---|---|---|
+| D-02 | Second domain only for customer sites (reputation isolation, R15) | Buy before public free sites / stay on `site.231cloud.online` | Decide before Phase 6; `site.231cloud.online` is decided for now (X-13) | Phase 6 |
+| D-03 | Database | PostgreSQL / MySQL | **PostgreSQL** (README default; citext, partial indexes, strong constraints, RDS) | Phase 1 |
+| **D-04** | WinAggregator: answers to the open questions (Orange path, fees, settlement, refunds API, key scopes, limits) | Ask their support | Send the 10 questions in `docs/integrations/WINAGGREGATOR.md` §9 now | Phase 4 |
+| **D-05** | Gemini model per route, allowances, plan prices, and **paying for the Gemini paid tier** (a Google bill outside AWS credits, so an exception to X-11) | `gemini-4-hydrogen` (config default, free tier), `gemini-3.8-flash`, `gemini-4-carbon`, `gemini-3.5-flash-lite`; token-based credits | Free tier for development and alpha (owner already uses it); before real customers, switch to the paid tier (customer content must not train Google's models). Pick models after the Phase 3 eval (`RISKS_AND_COSTS.md` §4) | Phase 3–4 |
+| D-06 | AWS region | eu-west-1 (Ireland), eu-west-2 (London), eu-west-3 (Paris), af-south-1 (Cape Town) | **eu-west-1** (mature services, lowest expected latency), after a latency test from Monrovia | Phase 2 |
+| D-07 | Editor on phones | Monaco everywhere (README); CodeMirror 6 on phones + Monaco on desktop | **Light editor on phones**: Monaco is several MB, too heavy for mobile data | Phase 2 |
+| D-08 | Registrar for customer domains | **Route 53 Domains** (AWS API, no extra account or deposit; registration fees are billed to the AWS account and usually not covered by credits: check); a reseller (Openprovider, OpenSRS, Namecheap) | **Route 53 Domains**: stays within AWS; the customer pays us before we register, so no money is spent up front. Check its TLD list and prices | Phase 4 |
+| D-09 | `.lr` domains | Offer at launch / later | **Later (P2)**: eligibility needs Liberian incorporation or trademark and a local admin contact; route to registry unclear | — |
+| D-10 | Custom-domain TLS | CloudFront SaaS Manager; Cloudflare for SaaS; Caddy on-demand TLS | **SaaS Manager**, if the Phase 2 spike confirms price and quotas | Phase 2 |
+| D-11 | Compute | ECS Fargate (images built in GitHub Actions, no local Docker); single EC2 running Node directly | **Fargate** for production; single EC2 acceptable for alpha if cost matters more | Phase 2 |
+| D-12 | Phone sign-in (OTP) | Now / later | **Later**: email first. WinAggregator offers SMS (160 chars, 5/min live), a candidate once its price is known | — |
+| D-13 | Transactional email | SES; Postmark/Resend | **SES** (same cloud, cheap); request production access early | Phase 1 |
+| **D-14** | Legal entity, terms, refund policy, invoice/tax rules | — | Rogers checks official sources; we draft policies ourselves (no paid review, X-11). WinAggregator live keys need approved business documents | Live payments |
+| D-15 | Infrastructure as code | Terraform; AWS CDK | **Terraform** (provider-neutral; covers Cloudflare if D-10 changes) | Phase 2 |
+| D-16 | Next.js hosting | Container on Fargate; static export + API | **Container** (standalone output); marketing pages statically generated | Phase 1 |
+| D-17 | Error tracking | Sentry; CloudWatch only | **Decided: CloudWatch only** (X-11 budget rule) | — |
+| D-18 | Malware scanning of uploads | ClamAV in worker; managed scanner | **ClamAV** in the worker for beta; revisit at scale | Phase 5 |
+| D-19 | Free-tier limits and abuse controls (e.g. email verification only, or also phone) | — | Email verification + new-account rate limits at launch; phone verification if abuse appears | Phase 5 |
+| D-20 | Prepaid pass durations and discounts (1/3/6/12 months) | — | Offer 1 and 12 months first; discount for 12 months after margin model | Phase 4 |
+| D-21 | Customer data location statement (AWS EU region) | — | State clearly in the privacy policy; confirm Liberian requirements (D-14) | Phase 6 |
+| D-23 | Refunds and payouts | App calls WinAggregator payouts; admin refunds in the provider dashboard | **Dashboard only at MVP**: API payouts leave immediately with no approval, so a leaked key could drain the balance | Phase 4 |
+| D-24 | Card payments (WinAggregator cards are **USD only**) | Skip; offer USD cards | **Skip at MVP**: conflicts with LRD-only pricing (X-02) | Phase 4 |
+
+## Assumptions made in the drafts (correct me if wrong)
+
+1. The team is small (possibly one developer plus the owner); timelines are indicative.
+2. "Liberia-first" means English UI only at launch.
+3. Customers pay per pass (prepaid), not by automatic debit.
+4. HTMLHost is a UX reference only; we copy no name, design or copy.
+5. The README's prices are starting hypotheses, open to change after the cost model.
+6. AWS credits exist but their amount and expiry are unknown.
