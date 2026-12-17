@@ -16,7 +16,7 @@ describe('migrations', () => {
     expect(result.rows.map((r) => r.extname)).toEqual(['citext', 'pgcrypto']);
   });
 
-  it('creates the account tables and triggers', async () => {
+  it('creates the account and rate-limit tables and triggers', async () => {
     const tables = await pool.query<{ table_name: string }>(
       "select table_name from information_schema.tables where table_schema = 'public' and table_name not like '%drizzle%' order by table_name",
     );
@@ -25,6 +25,7 @@ describe('migrations', () => {
       'email_tokens',
       'memberships',
       'organizations',
+      'rate_limits',
       'sessions',
       'users',
     ]);
@@ -39,6 +40,13 @@ describe('migrations', () => {
       'sessions_set_updated_at',
       'users_set_updated_at',
     ]);
+  });
+
+  it('keeps rate-limit counters out of the WAL (UNLOGGED)', async () => {
+    const res = await pool.query<{ relpersistence: string }>(
+      "select relpersistence from pg_class where oid = 'public.rate_limits'::regclass",
+    );
+    expect(res.rows[0]?.relpersistence).toBe('u');
   });
 
   it('is safe to run again (nothing pending)', async () => {
