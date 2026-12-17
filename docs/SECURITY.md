@@ -31,6 +31,7 @@
 - Server-side sessions, `__Host-` cookie, rotated on sign-in and privilege change; reset revokes all sessions.
 - CSRF synchronizer token + Origin check on unsafe methods.
 - Rate limits and progressive delays on sign-in, registration, reset and verification; generic error messages (no account enumeration).
+- **Shared IPs:** many Liberian mobile customers reach us through carrier-grade NAT, so hundreds of people can share one IP. Per-IP limits stay generous (API-wide 600/minute) and only stop floods; strict limits key on the account or email address. Trust `X-Forwarded-For` only for our own proxies (`TRUST_PROXY_HOPS`), never by default.
 - **Admins:** separate role, MFA required (TOTP; WebAuthn later), shorter sessions, IP-logged actions, every action in `audit_logs`.
 
 ### 2.4 Payments

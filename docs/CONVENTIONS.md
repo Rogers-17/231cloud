@@ -33,6 +33,27 @@ packages/ui         design tokens (tokens.css) and shared components
 - Envelope: success `{ data, meta? }`; error `{ error: { code, message, details?, requestId } }`. Codes are the `errorCodeSchema` enum in `packages/contracts/src/envelope.ts`.
 - Throw `AppError(status, code, message, details?)` for errors the caller may see. Anything else becomes `500 INTERNAL` with details in the log only.
 - Every response carries `X-Request-Id`. Validate input **and** output with the contract schemas.
+- **Routes are added only with `api.route()`** (`apps/api/src/http/define-route.ts`). It validates params, query and body; validates and strips the response, so a field the schema doesn't list never leaves the server; wraps it in the envelope; and adds the route to the OpenAPI document. Request bodies must be `z.strictObject` (unknown fields are a 400). Handlers get the parsed values as arguments: don't read `req.body` or `req.query` directly.
+
+  ```ts
+  api.route({
+    method: 'get',
+    path: '/projects',
+    summary: 'List projects',
+    request: { query: paginationQuery },
+    response: { schema: z.array(projectSchema), statuses: { 200: 'Projects' } },
+    handler: async ({ query }) => {
+      const { items, total } = await listProjects(orgId, query);
+      return { data: items, meta: { page: query.page, pageSize: query.pageSize, total } };
+    },
+  });
+  ```
+
+- Validation errors are `400 VALIDATION_FAILED` with `details: [{ path: 'body.email', message }]`. Messages describe the expected shape and never repeat the submitted value.
+- Unsafe requests with a body must be `application/json` (otherwise `415 UNSUPPORTED_MEDIA_TYPE`). No CORS: the web app and API share one origin.
+- After changing a route or contract schema, run `pnpm openapi` and commit `docs/api/openapi.json`; a test fails while it is out of date.
+- Lists take `paginationQuery` (`page` ≥ 1, `pageSize` 1–100, default 20) and return `meta: { page, pageSize, total }` (`packages/contracts/src/pagination.ts`).
+- Rate limits: one API-wide per-IP ceiling (600/minute, health exempt). Sensitive routes add their own limit with `before: [rateLimit(factory, { name, points, durationSeconds, key })]`, keyed by account or email address rather than IP.
 - Tenant-owned repository functions take `organizationId` as a required argument. Every route gets a cross-tenant test.
 - Idempotency keys on checkout, domain orders, deployments and AI jobs.
 

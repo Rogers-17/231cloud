@@ -52,6 +52,7 @@ Right after `pnpm dev` starts, or while `node --watch` restarts the API after a 
 | `pnpm db:generate` | Generates a migration from schema changes (`packages/db/src/schema`). Pass a name: `pnpm db:generate --name projects`. Read the SQL before applying it |
 | `pnpm db:seed` | Adds 3 **sample** accounts with personal organizations (`@example.com`, names start with "Sample:"). Safe to run twice; refuses non-local databases. They can't sign in until increment 1.5 |
 | `pnpm db:reset` | Deletes and recreates the **local** database `cloud231_dev` (refuses any non-local `DATABASE_URL`) |
+| `pnpm openapi` | Regenerates `docs/api/openapi.json` from the API routes. Run it after changing a route or contract schema and commit the result (a test fails while it is stale). With `pnpm dev` running, the same document is at `http://localhost:4000/api/v1/openapi.json` |
 | `pnpm test` | All tests. Starts its own throwaway PostgreSQL on a random port |
 | `pnpm lint` · `pnpm typecheck` · `pnpm format` · `pnpm format:check` | As named |
 | `pnpm build` | Production build of the web app (API and worker run from source) |
@@ -76,6 +77,7 @@ Run `pnpm lint && pnpm typecheck && pnpm test` before every commit.
 All settings are in `.env` (copied from `.env.example`). Development defaults use mocks and local drivers: `PAYMENT_MODE=mock`, `AI_PROVIDER=mock`, `STORAGE_DRIVER=local`, `MAIL_DRIVER=file`, `REGISTRAR_MODE=mock`. Production refuses all of these.
 
 - **Gemini (AI builder, Phase 3):** to try the real model, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` from Google AI Studio. The free tier is fine for development with **made-up content only**: Google may use free-tier prompts to improve its products.
+- **`TRUST_PROXY_HOPS`:** leave at `0` locally. In production it is the number of our own proxies in front of the API (CloudFront plus the load balancer), so rate limits see the real client IP.
 - **WinAggregator (payments, Phase 4):** `PAYMENT_MODE=test` needs a `wk_test_…` key and the webhook secret. Never put a `wk_live_…` key in a development `.env`.
 
 Restart `pnpm dev` after editing `.env`.

@@ -21,6 +21,7 @@
 | X-13 | Customer site addresses: **`<slug>.site.231cloud.online`** (`site.` and `preview.` on the Public Suffix List) | 2026-12-17 | Owner |
 | X-14 | Increment 1.1 tooling: the API, worker and scripts run TypeScript directly on Node (no build step); pnpm 12's one-day release-age policy kept (Next.js pinned to 16.5.2); pg-boss's own `fromDrizzle` adapter for transactional enqueue; Markdown left out of Prettier | 2026-12-17 | Agent (for owner review) |
 | X-15 | Increment 1.3 schema choices: UUID v7 keys from PostgreSQL 18 (`uuidv7()`), statuses as `text` + `CHECK`, token hashes only, append-only `audit_logs` by trigger, one personal org per user (`ON DELETE RESTRICT`), phone optional and not unique, sessions idle 14 days / absolute 30 days (proposed) | 2026-12-17 | Owner approved the 1.3 plan |
+| X-16 | Increment 1.4 API choices: one route helper (`api.route()`) for validation, response stripping and OpenAPI 3.1; strict request bodies; JSON-only unsafe requests (415); no CORS; rate limits in an UNLOGGED PostgreSQL table with an in-memory fallback; API-wide 600 requests/minute per IP because of carrier-grade NAT; `TRUST_PROXY_HOPS` default 0; OpenAPI served only outside production | 2026-12-17 | Owner approved the 1.4 plan |
 
 ## Open: need the owner
 
