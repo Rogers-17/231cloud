@@ -19,6 +19,17 @@ describe('API configuration', () => {
     expect(() => loadApiConfig({ ...base, API_PORT: '99999' })).toThrow('API_PORT');
   });
 
+  it('trusts no proxy unless TRUST_PROXY_HOPS says so', () => {
+    expect(loadApiConfig(base).TRUST_PROXY_HOPS).toBe(0);
+    expect(loadApiConfig({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+  });
+
+  it.each(['-1', '1.5', 'all', '6'])('rejects TRUST_PROXY_HOPS=%s', (value) => {
+    expect(() => loadApiConfig({ ...base, TRUST_PROXY_HOPS: value })).toThrow(
+      'TRUST_PROXY_HOPS',
+    );
+  });
+
   it('refuses to start in production with mock payments (acceptance criterion 7)', () => {
     const server = fileURLToPath(new URL('../src/server.ts', import.meta.url));
     const result = spawnSync(process.execPath, [server], {

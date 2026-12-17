@@ -1,14 +1,12 @@
 import { createPool } from '@231cloud/db/client';
 import { jobsInstalled } from '@231cloud/jobs/boss';
 import { healthResponseSchema } from '@231cloud/contracts/health';
-import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { createApp } from '../src/app.ts';
 import type { HealthDeps } from '../src/routes/health.ts';
+import { testApp } from './helpers.ts';
 
 const pool = createPool(inject('databaseUrl'));
-const logger = pino({ level: 'silent' });
 
 const realChecks: HealthDeps['checks'] = {
   database: async () => {
@@ -20,10 +18,9 @@ const realChecks: HealthDeps['checks'] = {
 };
 
 function appWith(checks: HealthDeps['checks'] = realChecks, timeoutMs?: number) {
-  return createApp({
-    logger,
+  return testApp({
     health: { version: '0.1.0', checks, ...(timeoutMs ? { timeoutMs } : {}) },
-  });
+  }).app;
 }
 
 afterAll(async () => {

@@ -4,17 +4,11 @@ import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.ts';
 import { errorHandler } from '../src/middleware/error-handler.ts';
+import { testApp } from './helpers.ts';
 
 const logger = pino({ level: 'silent' });
-const app = createApp({
-  logger,
-  health: {
-    version: '0.1.0',
-    checks: { database: async () => {}, jobs: async () => {} },
-  },
-});
+const { app } = testApp();
 
 describe('error envelope', () => {
   it('returns 404 NOT_FOUND for an unknown route, with the request id', async () => {
