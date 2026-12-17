@@ -22,7 +22,7 @@ Size: S ≤ 1 day · M 2–4 days · L 1–2 weeks. Priority: P0 must-have for t
 
 ## Phase 1: Foundation (weeks 2–4) ← **we are here**
 
-**Status (17 Dec 2026):** 1.1 + 1.2 ✅ done (plan `prompts/1.1-monorepo-and-local-stack.md`). Also delivered early from 1.3/1.4: Drizzle client and migrator, first migration (extensions), request IDs, Pino, error envelope, health check, security headers. 1.3 ✅ done 17 Dec 2026: tables users, sessions, email_tokens, organizations, memberships, audit_logs (append-only), sample seed. 1.4 ✅ done 17 Dec 2026: route helper with Zod validation of requests and responses, OpenAPI 3.1 document, JSON-only bodies, PostgreSQL-backed rate limiter (600/minute per IP), `TRUST_PROXY_HOPS`. 1.5 ✅ done 17 Dec 2026: register, verify email, sign in/out, password reset, sessions list, profile; Argon2id, `__Host-` sessions, CSRF, strict per-email limits, no enumeration. **Next: 1.6** tenancy (membership middleware, scoped repositories, cross-tenant suite).
+**Status (17 Dec 2026):** 1.1 + 1.2 ✅ done (plan `prompts/1.1-monorepo-and-local-stack.md`). Also delivered early from 1.3/1.4: Drizzle client and migrator, first migration (extensions), request IDs, Pino, error envelope, health check, security headers. 1.3 ✅ done 17 Dec 2026: tables users, sessions, email_tokens, organizations, memberships, audit_logs (append-only), sample seed. 1.4 ✅ done 17 Dec 2026: route helper with Zod validation of requests and responses, OpenAPI 3.1 document, JSON-only bodies, PostgreSQL-backed rate limiter (600/minute per IP), `TRUST_PROXY_HOPS`. 1.5 ✅ done 17 Dec 2026: register, verify email, sign in/out, password reset, sessions list, profile; Argon2id, `__Host-` sessions, CSRF, strict per-email limits, no enumeration. 1.6 ✅ done 17 Dec 2026: organization routes (list, create team, read, rename, members), membership check with 404 for outsiders and 403 by role, `TenantScope` for tenant queries, permission matrix (X-19), ownership rules in PostgreSQL, cross-tenant suite and route/table coverage guards. **Next: 1.7** UI tokens, then 1.8 (Next.js app).
 
 | # | Increment | Size | P | Depends on |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ Size: S ≤ 1 day · M 2–4 days · L 1–2 weeks. Priority: P0 must-have for t
 | 1.8 | Next.js app: shadcn/ui set-up (tokens mapped, light/dark), marketing shell, sign-up/in pages, dashboard shell in the Vercel-dashboard style (X-17), projects list (empty state) | M | P0 | 1.5, 1.7 |
 | 1.9 | Project CRUD (API + UI), slug rules + reserved list | M | P0 | 1.6 |
 | 1.10 | GitHub Actions: lint, typecheck, unit, integration (portable PostgreSQL), Playwright smoke | M | P0 | 1.1 |
+| 1.11 | Organization invitations and members: invite by email (role chosen by owner/admin), accept, change role, remove, leave, transfer ownership, delete a team organization (ACC-5). Before the private beta at the latest | M | P1 | 1.6, 1.8 |
 
 **Exit gate:** auth and tenant-isolation tests pass in CI; a user signs up, verifies email and creates a project locally.
 
@@ -104,4 +105,4 @@ Phone OTP sign-in, form submissions service, import from URL, GitHub deploys and
 
 ## Next increment
 
-**1.6: tenancy** (membership middleware, organization-scoped repositories, cross-tenant test suite), then **1.7** UI tokens and **1.8** the Next.js app (shadcn/ui, Vercel-dashboard style, X-17). Done so far, 17 Dec 2026: 1.1 + 1.2 (monorepo, local stack, pg-boss, health check), 1.3 (accounts schema), 1.4 (API skeleton), 1.5 (auth).
+**1.7: UI tokens** (`packages/ui`), then **1.8** the Next.js app (shadcn/ui, Vercel-dashboard style, X-17) and **1.9** projects on top of the 1.6 tenancy. Done so far, 17 Dec 2026: 1.1 + 1.2 (monorepo, local stack, pg-boss, health check), 1.3 (accounts schema), 1.4 (API skeleton), 1.5 (auth), 1.6 (tenancy).
