@@ -2,8 +2,14 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["dom", "dom.iterable", "ES2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true
+    "paths": {
+      "@231cloud/ui/*": ["./src/*"]
+    }
   },
-  "include": ["src", "test", "scripts", "*.ts", "../../tests/provided-context.d.ts"]
+  "include": ["src", "test", "../../tests/provided-context.d.ts"]
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@231cloud/ui/components",
+    "utils": "@231cloud/ui/lib/utils",
+    "hooks": "@231cloud/ui/hooks",
+    "lib": "@231cloud/ui/lib",
+    "ui": "@231cloud/ui/components"
+  }
+}
