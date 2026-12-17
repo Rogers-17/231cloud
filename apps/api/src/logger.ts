@@ -1,6 +1,6 @@
 import { pino, type Logger } from 'pino';
 
-/** Pino JSON logger. Never logs cookies, auth headers, passwords or tokens (AGENTS.md §6). */
+/** Pino JSON logger. Never logs cookies, auth headers, passwords or tokens (docs/CONVENTIONS.md §8). */
 export function createLogger(level: string): Logger {
   return pino({
     level,

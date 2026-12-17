@@ -1,6 +1,6 @@
 # Code conventions: 231Cloud
 
-> Finalized in increment 1.1 (2026-12-17) from `AGENTS.md` §6. Change by pull request; record big changes in `DECISIONS.md`.
+> Finalized in increment 1.1 (2026-12-17). Change by pull request; record big changes in `DECISIONS.md`.
 
 ## 1. Repository layout
 

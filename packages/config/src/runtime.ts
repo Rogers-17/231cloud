@@ -10,7 +10,7 @@ import {
 /**
  * Settings shared by the API and the worker. Production refuses mocks, local drivers and
  * placeholder secrets, so a misconfigured deploy fails at start-up instead of taking fake
- * payments (AGENTS.md §3).
+ * payments (docs/SECURITY.md, docs/CONVENTIONS.md §7).
  */
 export const runtimeEnvSchema = z
   .object({
