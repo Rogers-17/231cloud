@@ -43,7 +43,12 @@ export default defineConfig(
     },
   },
   {
-    files: ['scripts/**', 'apps/*/src/server.ts', 'apps/worker/src/main.ts'],
+    files: [
+      'scripts/**',
+      'apps/*/scripts/**',
+      'apps/*/src/server.ts',
+      'apps/worker/src/main.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
   {

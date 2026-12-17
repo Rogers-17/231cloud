@@ -22,7 +22,8 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:seed": "node --env-file-if-exists=.env scripts/db-seed.ts"
+    "db:seed": "node --env-file-if-exists=.env scripts/db-seed.ts",
+    "openapi": "pnpm --filter @231cloud/api openapi"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
