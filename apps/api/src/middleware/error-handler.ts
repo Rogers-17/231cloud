@@ -15,6 +15,7 @@ function send(res: Response, error: AppError): void {
       requestId: requestIdOf(res),
     },
   };
+  for (const [name, value] of Object.entries(error.headers)) res.setHeader(name, value);
   res.status(error.status).json(body);
 }
 

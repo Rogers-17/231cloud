@@ -12,6 +12,11 @@ export interface LimitSpec {
   durationSeconds: number;
 }
 
+/** A limit that blocks for `blockSeconds` once its points are used up (sign-in failures). */
+export interface BlockingLimitSpec extends LimitSpec {
+  blockSeconds?: number;
+}
+
 export type LimiterFactory = (spec: LimitSpec) => RateLimiterAbstract;
 
 /** Table created by migration 0003 (UNLOGGED: counters may reset after a crash, nothing else). */
