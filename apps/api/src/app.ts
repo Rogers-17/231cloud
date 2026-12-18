@@ -23,6 +23,8 @@ import { createMeService } from './modules/me/service.ts';
 import { registerMeRoutes } from './modules/me/router.ts';
 import { createOrganizationService } from './modules/organizations/service.ts';
 import { registerOrganizationRoutes } from './modules/organizations/router.ts';
+import { createProjectService } from './modules/projects/service.ts';
+import { registerProjectRoutes } from './modules/projects/router.ts';
 import { registerHealthRoute, type HealthDeps } from './routes/health.ts';
 import { mountOpenApiRoute } from './routes/openapi.ts';
 import { authorizeOrganization } from './tenancy/membership.ts';
@@ -43,6 +45,8 @@ export interface AppDeps {
   sessionSecret: string;
   /** The web app's URL: the only Origin allowed on unsafe requests. */
   appUrl: string;
+  /** Customer sites are served at `<slug>.<sitesDomain>` (default `site.231cloud.online`). */
+  sitesDomain?: string;
   /** Clock (tests move it to check expiry). */
   now?: () => Date;
   /** Proxies in front of the API whose X-Forwarded-For we trust (0 = none). */
@@ -119,6 +123,16 @@ export function createApp(deps: AppDeps): ApiApp {
   registerOrganizationRoutes(
     api,
     createOrganizationService({ db: deps.db, limiterFactory: deps.limiterFactory }),
+  );
+  registerProjectRoutes(
+    api,
+    createProjectService({
+      db: deps.db,
+      limiterFactory: deps.limiterFactory,
+      sitesDomain: deps.sitesDomain ?? 'site.231cloud.online',
+      now,
+    }),
+    deps.db,
   );
   deps.registerRoutes?.(api);
 

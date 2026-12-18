@@ -19,8 +19,8 @@ export interface OrgContext {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const orgNotFound = () =>
-  new AppError(404, 'NOT_FOUND', 'Organization not found.');
+export const orgNotFound = (message = 'Organization not found.') =>
+  new AppError(404, 'NOT_FOUND', message);
 
 /** One query: the caller's membership in the organization, with the organization. */
 export async function loadMembership(
@@ -60,12 +60,14 @@ export async function authorizeOrganization(
     organizationId: string | null | undefined;
     permission: Permission;
     unsafe: boolean;
+    notFoundMessage?: string;
   },
 ): Promise<OrgContext> {
   const { organizationId } = input;
-  if (!organizationId || !UUID.test(organizationId)) throw orgNotFound();
+  const notFound = () => orgNotFound(input.notFoundMessage);
+  if (!organizationId || !UUID.test(organizationId)) throw notFound();
   const membership = await loadMembership(db, input.userId, organizationId);
-  if (!membership) throw orgNotFound();
+  if (!membership) throw notFound();
   if (!can(membership.role, input.permission)) {
     throw new AppError(
       403,

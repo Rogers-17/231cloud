@@ -9,6 +9,16 @@ const apiEnvSchema = runtimeEnvSchema.and(
     API_HOST: z.union([z.ipv4(), z.literal('localhost')]).default('127.0.0.1'),
     // Proxies in front of the API whose X-Forwarded-For is trusted for the client IP.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    // Customer sites are served at <slug>.<SITES_DOMAIN> (X-13).
+    SITES_DOMAIN: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(
+        /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/,
+        'must be a hostname such as site.231cloud.online',
+      )
+      .default('site.231cloud.online'),
     // Signs CSRF tokens. `pnpm db:start` fills it locally; Secrets Manager in production.
     SESSION_SECRET: z
       .string({ error: 'is required (pnpm db:start fills it locally)' })

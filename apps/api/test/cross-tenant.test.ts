@@ -6,6 +6,7 @@ import {
 } from '@231cloud/contracts/organizations';
 import { memberships } from '@231cloud/db/schema/memberships';
 import { organizations } from '@231cloud/db/schema/organizations';
+import { projects } from '@231cloud/db/schema/projects';
 import type { TenantScope } from '@231cloud/db/tenant';
 import { asc, eq } from 'drizzle-orm';
 import request from 'supertest';
@@ -64,12 +65,25 @@ const { app, routes } = testApp({
 });
 
 /** How to fill each path parameter for an organization. A new parameter needs an entry. */
-const PARAM_FIXTURES: Record<string, (organizationId: string) => string> = {
-  orgId: (organizationId) => organizationId,
-  widgetId: (organizationId) => {
+const PARAM_FIXTURES: Record<string, (organizationId: string) => Promise<string>> = {
+  orgId: async (organizationId) => organizationId,
+  widgetId: async (organizationId) => {
     const id = randomUUID();
     widgets.set(id, organizationId);
     return id;
+  },
+  // A fresh project each time, so a DELETE in one test doesn't affect the next.
+  projectId: async (organizationId) => {
+    const [row] = await testDb()
+      .insert(projects)
+      .values({
+        organizationId,
+        name: 'Sample: Cross-tenant project',
+        slug: `ct-${randomUUID().slice(0, 13)}`,
+      })
+      .returning({ id: projects.id });
+    if (!row) throw new Error('project fixture insert returned nothing');
+    return row.id;
   },
 };
 
@@ -79,13 +93,21 @@ const orgRoutes = routes().filter(
 const isUnsafe = (r: RouteInfo) => r.method !== 'get';
 const label = (r: RouteInfo) => `${r.method.toUpperCase()} ${r.path}`;
 
-function pathFor(route: RouteInfo, organizationId: string, override?: string): string {
-  return `/api/v1${route.path.replace(/:([A-Za-z0-9_]+)/g, (_, name: string) => {
+async function pathFor(
+  route: RouteInfo,
+  organizationId: string,
+  override?: string,
+): Promise<string> {
+  let path = route.path;
+  for (const [, name = ''] of route.path.matchAll(/:([A-Za-z0-9_]+)/g)) {
     const fixture = PARAM_FIXTURES[name];
     if (!fixture) throw new Error(`add a PARAM_FIXTURES entry for :${name}`);
     const isTarget = route.org?.resolved ? name !== 'orgId' : name === 'orgId';
-    return isTarget && override !== undefined ? override : fixture(organizationId);
-  })}`;
+    const value =
+      isTarget && override !== undefined ? override : await fixture(organizationId);
+    path = path.replace(`:${name}`, value);
+  }
+  return `/api/v1${path}`;
 }
 
 function call(route: RouteInfo, path: string, who?: SignedIn, csrf = true) {
@@ -107,6 +129,11 @@ async function snapshot(organizationId: string) {
       .from(memberships)
       .where(eq(memberships.organizationId, organizationId))
       .orderBy(asc(memberships.id)),
+    projects: await db
+      .select()
+      .from(projects)
+      .where(eq(projects.organizationId, organizationId))
+      .orderBy(asc(projects.id)),
   };
 }
 
@@ -157,6 +184,12 @@ describe('cross-tenant suite', () => {
       'GET /organizations/:orgId',
       'PATCH /organizations/:orgId',
       'GET /organizations/:orgId/members',
+      'GET /organizations/:orgId/projects',
+      'POST /organizations/:orgId/projects',
+      'GET /organizations/:orgId/project-slugs/availability',
+      'GET /projects/:projectId',
+      'PATCH /projects/:projectId',
+      'DELETE /projects/:projectId',
       'GET /test-widgets/:widgetId',
     ]) {
       expect(covered).toContain(expected);
@@ -165,40 +198,41 @@ describe('cross-tenant suite', () => {
 
   describe.each(orgRoutes.map((r) => [label(r), r] as const))('%s', (_name, route) => {
     it('answers 404 to an outsider and changes nothing in the other organization', async () => {
+      const path = await pathFor(route, orgA);
       const before = await snapshot(orgA);
-      const res = await call(route, pathFor(route, orgA), outsider);
+      const res = await call(route, path, outsider);
       expect(res.status).toBe(404);
       expect(res.body.error).toMatchObject({
         code: 'NOT_FOUND',
-        message: 'Organization not found.',
+        message: route.org.notFoundMessage ?? 'Organization not found.',
       });
       expect(await snapshot(orgA)).toEqual(before);
     });
 
     it('answers 404 to an unknown or malformed id', async () => {
       for (const id of [randomUUID(), 'not-a-uuid']) {
-        const res = await call(route, pathFor(route, orgA, id), as('owner'));
+        const res = await call(route, await pathFor(route, orgA, id), as('owner'));
         expect(res.status, id).toBe(404);
         expect(res.body.error.code).toBe('NOT_FOUND');
       }
     });
 
     it('answers 401 when signed out', async () => {
-      const res = await call(route, pathFor(route, orgA));
+      const res = await call(route, await pathFor(route, orgA));
       expect(res.status).toBe(401);
     });
 
     it.runIf(isUnsafe(route))(
       'answers 403 CSRF_FAILED without the CSRF token',
       async () => {
-        const res = await call(route, pathFor(route, orgA), as('owner'), false);
+        const res = await call(route, await pathFor(route, orgA), as('owner'), false);
         expect(res.status).toBe(403);
         expect(res.body.error.code).toBe('CSRF_FAILED');
       },
     );
 
     it.each(ORGANIZATION_ROLES)('follows the permission matrix for %s', async (role) => {
-      const res = await call(route, pathFor(route, orgA), as(role));
+      const res = await call(route, await pathFor(route, orgA), as(role));
       if (can(role, route.org.permission)) {
         expect([403, 404]).not.toContain(res.status);
       } else {
@@ -211,7 +245,7 @@ describe('cross-tenant suite', () => {
     });
 
     it('allows reads but refuses changes on a suspended organization', async () => {
-      const res = await call(route, pathFor(route, suspendedOrg), as('owner'));
+      const res = await call(route, await pathFor(route, suspendedOrg), as('owner'));
       if (isUnsafe(route)) {
         expect(res.status).toBe(403);
         expect(res.body.error.message).toBe(

@@ -37,6 +37,8 @@ export interface RouteAuth {
     organizationId: string | null | undefined;
     permission: Permission;
     unsafe: boolean;
+    /** The 404 message for outsiders and unknown ids ("Project not found."). */
+    notFoundMessage?: string;
   }) => Promise<OrgContext>;
 }
 
@@ -44,11 +46,13 @@ export interface RouteAuth {
  * Which organization a route acts on and what the caller must be allowed to do there.
  * By default the organization is the `:orgId` path parameter. `resolve` finds it from a
  * resource instead (`/projects/:projectId`); it must return null for an unknown or
- * malformed id, which answers 404 like an outsider's request.
+ * malformed id, which answers 404 like an outsider's request. `notFoundMessage` names the
+ * resource in that 404 (default "Organization not found.").
  */
 export interface OrgSpec {
   permission: Permission;
   resolve?: (params: Record<string, string>) => Promise<string | null>;
+  notFoundMessage?: string;
 }
 type OrgOf<O extends OrgSpec | undefined> = O extends OrgSpec ? OrgContext : undefined;
 
@@ -57,7 +61,7 @@ export interface RouteInfo {
   method: Method;
   path: string;
   auth: AuthMode;
-  org?: { permission: Permission; resolved: boolean };
+  org?: { permission: Permission; resolved: boolean; notFoundMessage?: string };
 }
 
 export interface RouteResult<T> {
@@ -99,6 +103,8 @@ export interface RouteSpec<
      * body (return `data: null`).
      */
     statuses: Record<number, string>;
+    /** Route-specific error answers for the OpenAPI document, e.g. `{ 409: 'Address taken' }`. */
+    errors?: Record<number, string>;
   };
   /** `false` exempts the route from the API-wide per-IP limit (health only). Literal paths only. */
   rateLimited?: false;
@@ -208,7 +214,15 @@ export function createApiRouter(
       path: spec.path,
       auth: spec.auth,
       ...(orgSpec
-        ? { org: { permission: orgSpec.permission, resolved: Boolean(orgSpec.resolve) } }
+        ? {
+            org: {
+              permission: orgSpec.permission,
+              resolved: Boolean(orgSpec.resolve),
+              ...(orgSpec.notFoundMessage
+                ? { notFoundMessage: orgSpec.notFoundMessage }
+                : {}),
+            },
+          }
         : {}),
     });
     if (spec.rateLimited === false) {
@@ -279,8 +293,18 @@ export function createApiRouter(
             }
           : {}),
         ...(orgSpec
-          ? { 404: errorContent('Organization not found (or not yours)') }
+          ? {
+              404: errorContent(
+                `${(orgSpec.notFoundMessage ?? 'Organization not found.').replace(/\.$/, '')} (or not yours)`,
+              ),
+            }
           : {}),
+        ...Object.fromEntries(
+          Object.entries(spec.response.errors ?? {}).map(([status, description]) => [
+            status,
+            errorContent(description),
+          ]),
+        ),
         ...(spec.rateLimited === false ? {} : { 429: errorContent('Too many requests') }),
         500: errorContent('Unexpected error'),
       },
@@ -307,6 +331,9 @@ export function createApiRouter(
             : rawParams.orgId,
           permission: orgSpec.permission,
           unsafe: UNSAFE_METHODS.has(spec.method),
+          ...(orgSpec.notFoundMessage
+            ? { notFoundMessage: orgSpec.notFoundMessage }
+            : {}),
         });
         req.log = req.log.child({ orgId: org.organization.id });
       }

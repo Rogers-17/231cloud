@@ -39,6 +39,7 @@ const { app } = createApp({
   jobs: boss,
   sessionSecret: config.SESSION_SECRET,
   appUrl: config.APP_URL,
+  sitesDomain: config.SITES_DOMAIN,
   limiterFactory: postgresLimiterFactory(pool),
   trustProxyHops: config.TRUST_PROXY_HOPS,
   exposeOpenApi: config.NODE_ENV !== 'production',
