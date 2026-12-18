@@ -9,6 +9,8 @@ export const errorCodeSchema = z.enum([
   'CSRF_FAILED',
   'NOT_FOUND',
   'CONFLICT',
+  'SLUG_UNAVAILABLE',
+  'PROJECT_LIMIT_REACHED',
   'TOKEN_INVALID',
   'PAYLOAD_TOO_LARGE',
   'UNSUPPORTED_MEDIA_TYPE',
