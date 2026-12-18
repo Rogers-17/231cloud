@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
@@ -21,9 +22,13 @@ export const metadata: Metadata = {
 
 /**
  * Root layout: theme only, so the landing page stays light. Toasts and tooltips are added by
- * the layouts that use them (`design/layout.tsx`; the dashboard layout in 1.8).
+ * the layouts that use them (`(app)/layout.tsx`, `design/layout.tsx`).
+ *
+ * Reading the request's nonce (set by `src/proxy.ts`) makes every page render per request,
+ * which a nonce-based CSP needs. The theme script is the only inline script we add.
  */
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="en-LR" className={display.variable} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
@@ -32,6 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          {...(nonce ? { nonce } : {})}
         >
           {children}
         </ThemeProvider>
