@@ -13,11 +13,14 @@
     "@231cloud/contracts": "workspace:*",
     "@231cloud/ui": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@hookform/resolvers": "7.0.21",
     "lucide-react": "1.93.0",
     "next": "16.5.2",
     "next-themes": "0.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
