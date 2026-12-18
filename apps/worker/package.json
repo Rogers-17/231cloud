@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "dev": "node ../../scripts/dev-watch.ts src ../../packages/config/src ../../packages/contracts/src ../../packages/db/src ../../packages/jobs/src ../../packages/providers/src -- --env-file-if-exists=../../.env src/main.ts",
     "start": "node src/main.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
