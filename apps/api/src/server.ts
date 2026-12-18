@@ -61,6 +61,11 @@ const server = app.listen(config.API_PORT, config.API_HOST, () => {
     'api listening',
   );
 });
+// Keep idle connections open longer than whatever sits in front (the Next.js proxy locally,
+// the load balancer's 60 s idle timeout in AWS). Otherwise the proxy can reuse a connection
+// the API is closing at that moment, and the request fails with ECONNRESET.
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
 
 let stopping = false;
 function shutdown(signal: string): void {
