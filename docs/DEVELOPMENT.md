@@ -40,7 +40,9 @@ curl.exe -i http://localhost:4000/api/v1/nope                                # 4
 curl.exe -i -H "X-Request-Id: test-12345678" http://localhost:4000/api/v1/health  # header echoed
 ```
 
-Right after `pnpm dev` starts, or while `node --watch` restarts the API after a file change, `/status` can briefly log `Failed to proxy … ECONNREFUSED`. Wait for `api listening` and reload.
+Right after `pnpm dev` starts, or while the API restarts after a file change, `/status` can briefly log `Failed to proxy … ECONNREFUSED`. Wait for `api listening` and reload.
+
+The API and worker restart when a file in their `src/` or in `packages/{config,contracts,db,jobs,providers}/src` is **edited** (`scripts/dev-watch.ts`). Plain `node --watch` isn't used: on Windows, reading a file updates its access time, `node --watch` took that for an edit, and the API restarted every time Next.js compiled a page.
 
 ## 3. Commands
 
@@ -54,6 +56,7 @@ Right after `pnpm dev` starts, or while `node --watch` restarts the API after a 
 | `pnpm db:reset` | Deletes and recreates the **local** database `cloud231_dev` (refuses any non-local `DATABASE_URL`) |
 | `pnpm openapi` | Regenerates `docs/api/openapi.json` from the API routes. Run it after changing a route or contract schema and commit the result (a test fails while it is stale). With `pnpm dev` running, the same document is at `http://localhost:4000/api/v1/openapi.json` |
 | `pnpm test` | All tests. Starts its own throwaway PostgreSQL on a random port |
+| `pnpm test:e2e` | Browser tests (Playwright, installed Microsoft Edge) against the running app: start `pnpm dev` first. `E2E_BASE_URL=http://localhost:3001` points them at another server, such as a production build |
 | `pnpm lint` · `pnpm typecheck` · `pnpm format` · `pnpm format:check` | As named |
 | `pnpm build` | Production build of the web app (API and worker run from source) |
 
@@ -69,6 +72,8 @@ Run `pnpm lint && pnpm typecheck && pnpm test` before every commit.
 | Database files, logs, generated password | `.data/postgres/`, `.data/postgres.log`, `.data/postgres-credentials.json` |
 | Stored files (local storage driver) | `.data/storage/` |
 | Emails (file mail driver: nothing is sent) | `.data/mail/*.eml` (open with any mail app) |
+| Sign up, sign in, forgot password | http://localhost:3000/sign-up · /sign-in · /forgot-password |
+| Dashboard (opens your last organization), account, sessions | http://localhost:3000/dashboard · /account · /account/sessions |
 | Design preview (every token and component, both looks, light and dark; 404 in production) | http://localhost:3000/design |
 
 `.data/` and `.env` are git-ignored. Deleting `.data/` resets everything; run `pnpm db:start` and `pnpm db:migrate` again.
@@ -127,7 +132,11 @@ Another account asking for `PASTE-ORG-ID` gets `404 Organization not found.`
 | `curl : Cannot find drive. A drive with the name 'http'…` | You're in Windows PowerShell: use `curl.exe` |
 | curl says `Could not resolve host`, or the API answers "The request body is not valid JSON." | Windows PowerShell split the JSON argument: pipe the body in, as in §6 |
 | Ctrl+C left something on port 3000 or 4000 | Find it with `netstat -ano \| findstr :4000` and stop that PID |
+| Sign-in says "Something went wrong" and the log shows `ECONNREFUSED` or the API keeps restarting | An older `pnpm dev` is still running in another terminal and holds port 4000. Stop it (Ctrl+C there), then start `pnpm dev` once |
+| Browser tests time out on the first pages | `next dev` compiles each page on first visit. Run them again, or against a production build (`pnpm build`, `next start`, `E2E_BASE_URL`) |
 
 ## 8. Tests
 
 `pnpm test` runs Vitest across all packages. The global setup starts a temporary PostgreSQL (random port, folder in the system temp directory), applies migrations and installs pg-boss, then removes it after the run. Your development database is never touched.
+
+`pnpm test:e2e` runs the browser tests in `tests/e2e/` with the Microsoft Edge already installed on Windows (no browser download). Start `pnpm dev` first: the tests create accounts in the development database (`e2e-…@example.com`, names starting with "Sample:"; they stay there until `pnpm db:reset`) and read their emails from `.data/mail`. They also run axe accessibility checks (WCAG 2.2 AA) in light and dark, and fail on any console error or CSP violation. Reports and failure screenshots go to the system temp folder (`%TEMP%\231cloud-playwright`); open the last report with `pnpm exec playwright show-report %TEMP%\231cloud-playwright\report`.
