@@ -44,8 +44,8 @@ test('sign up, confirm the email from the link, sign in, land on the dashboard',
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
   await expect(page.getByText('Confirm your email to publish sites')).toBeVisible();
   await expect(page.getByText('No projects yet')).toBeVisible();
-  // No "New project" button until projects exist (increment 1.9).
-  await expect(page.getByRole('button', { name: /new project/i })).toHaveCount(0);
+  // An unconfirmed email can still create drafts (decision X-22).
+  await expect(page.getByRole('link', { name: 'Create a project' })).toBeVisible();
 
   // The link from the email: the token leaves the address bar straight away.
   await page.goto(await emailLink(email, 'verify-email'));

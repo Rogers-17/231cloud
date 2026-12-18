@@ -5,6 +5,7 @@ import { createAccount } from '../../../packages/db/src/accounts.ts';
 import { createDb, createPool } from '../../../packages/db/src/client.ts';
 import { memberships } from '../../../packages/db/src/schema/memberships.ts';
 import { organizations } from '../../../packages/db/src/schema/organizations.ts';
+import { projects } from '../../../packages/db/src/schema/projects.ts';
 
 /**
  * Test data straight in the local database, for what the UI can't do yet (adding a member
@@ -88,4 +89,22 @@ export async function addMember(
   role: OrganizationRole,
 ): Promise<void> {
   await db().insert(memberships).values({ organizationId, userId, role });
+}
+
+/** A unique, valid site address for a test project. */
+export function uniqueSlug(label: string): string {
+  return `e2e-${label}-${randomUUID().slice(0, 8)}`;
+}
+
+export async function createProject(
+  organizationId: string,
+  name: string,
+  slug = uniqueSlug('project'),
+): Promise<{ id: string; slug: string }> {
+  const [project] = await db()
+    .insert(projects)
+    .values({ organizationId, name, slug })
+    .returning({ id: projects.id, slug: projects.slug });
+  if (!project) throw new Error('project insert returned nothing');
+  return project;
 }
