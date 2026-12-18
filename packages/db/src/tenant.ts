@@ -24,7 +24,7 @@ export function tenantScope(organizationId: string): TenantScope {
  * and queried only through a `TenantScope`) or global. A test fails when a table is in
  * neither list, so a new table can't skip the decision.
  */
-export const TENANT_TABLES: readonly string[] = [];
+export const TENANT_TABLES: readonly string[] = ['projects'];
 
 /** Global tables, with why each one isn't scoped by organization. */
 export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
@@ -35,4 +35,6 @@ export const GLOBAL_TABLES: Readonly<Record<string, string>> = {
   memberships: 'the link between users and tenants; read by the membership check',
   audit_logs: 'append-only record across tenants; organization_id kept for filtering',
   rate_limits: 'rate-limit counters, never read by application queries',
+  slug_reservations:
+    'site addresses are global hostnames; a held row names the organization that may reuse it',
 };
