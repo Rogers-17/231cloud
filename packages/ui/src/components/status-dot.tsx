@@ -2,7 +2,7 @@ import { cn } from 'cn';
 import type { ComponentProps } from 'react';
 
 /** Deployment and site states shown as a coloured dot with a label. */
-export const STATUS_KINDS = ['live', 'building', 'failed', 'queued'] as const;
+export const STATUS_KINDS = ['live', 'building', 'failed', 'queued', 'draft'] as const;
 export type StatusKind = (typeof STATUS_KINDS)[number];
 
 const DOT: Record<StatusKind, string> = {
@@ -10,6 +10,7 @@ const DOT: Record<StatusKind, string> = {
   building: 'bg-status-building animate-pulse',
   failed: 'bg-status-failed',
   queued: 'bg-status-queued',
+  draft: 'bg-muted-foreground',
 };
 
 /**

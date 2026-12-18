@@ -71,6 +71,7 @@ const STATUS_LABEL = {
   building: 'Building',
   failed: 'Failed',
   queued: 'Queued',
+  draft: 'Draft',
 } as const;
 
 /** Labelled sample data (docs/CONVENTIONS.md: samples are marked as samples). */

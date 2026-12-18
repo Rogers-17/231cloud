@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useSelectedLayoutSegment } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { OrgNotFound } from '@/components/org-not-found';
 import { useCurrentOrganization } from '@/components/session-provider';
@@ -14,12 +14,15 @@ import { rememberLastOrganization } from '@/lib/org-choice';
 export default function OrganizationLayout({ children }: { children: ReactNode }) {
   const { orgId } = useParams<{ orgId: string }>();
   const organization = useCurrentOrganization();
+  // Inside a project, the project's own tabs replace the organization's (as on Vercel).
+  const inProject = useSelectedLayoutSegment() === 'projects';
 
   useEffect(() => {
     if (organization) rememberLastOrganization(organization.id);
   }, [organization]);
 
   if (!organization) return <OrgNotFound />;
+  if (inProject) return children;
 
   return (
     <>

@@ -1,5 +1,6 @@
 'use client';
 
+import { can } from '@231cloud/contracts/organizations';
 import {
   Command,
   CommandDialog,
@@ -10,6 +11,7 @@ import {
   CommandList,
 } from '@231cloud/ui/components/command';
 import {
+  GlobeIcon,
   KeyRoundIcon,
   LayoutGridIcon,
   LogOutIcon,
@@ -23,8 +25,11 @@ import {
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
+import { fetchProjects } from '@/lib/projects';
 import { OrgAvatar } from './org-avatar';
 import { useSession } from './session-provider';
+import { useApiResource } from './use-api-resource';
 
 /**
  * The command menu (`Ctrl K` / `⌘K`): shadcn/ui's CommandDialog. Loaded on first use, so
@@ -42,8 +47,16 @@ export default function CommandMenu({
   onCreateTeam: () => void;
 }) {
   const router = useRouter();
-  const { organizations, signOut } = useSession();
+  const { organizations, signOut, handleAuthError } = useSession();
   const { setTheme } = useTheme();
+  const current = organizations.find((org) => org.id === currentOrgId);
+  const mayCreate = current ? can(current.role, 'projects.write') : false;
+  const fetcher = useCallback(
+    (signal?: AbortSignal) => fetchProjects(currentOrgId, signal),
+    [currentOrgId],
+  );
+  // Loaded when the menu first opens (this file is lazy-loaded); a failure just hides the group.
+  const { state: projects } = useApiResource(fetcher, handleAuthError);
 
   function run(action: () => void) {
     onOpenChange(false);
@@ -65,6 +78,14 @@ export default function CommandMenu({
             <CommandItem onSelect={() => run(() => router.push(`/${currentOrgId}`))}>
               <LayoutGridIcon /> Overview
             </CommandItem>
+            {mayCreate ? (
+              <CommandItem
+                value="new project create"
+                onSelect={() => run(() => router.push(`/${currentOrgId}/new`))}
+              >
+                <PlusIcon /> New project
+              </CommandItem>
+            ) : null}
             <CommandItem
               onSelect={() => run(() => router.push(`/${currentOrgId}/settings`))}
             >
@@ -82,6 +103,22 @@ export default function CommandMenu({
               <KeyRoundIcon /> Sessions
             </CommandItem>
           </CommandGroup>
+          {projects.kind === 'ready' && projects.data.length > 0 ? (
+            <CommandGroup className="border-t" heading="Projects">
+              {projects.data.slice(0, 20).map((project) => (
+                <CommandItem
+                  key={project.id}
+                  value={`project ${project.name} ${project.slug}`}
+                  onSelect={() =>
+                    run(() => router.push(`/${currentOrgId}/projects/${project.id}`))
+                  }
+                >
+                  <GlobeIcon />
+                  <span className="truncate">{project.name}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
           <CommandGroup className="border-t" heading="Switch organization">
             {organizations.map((org) => (
               <CommandItem
