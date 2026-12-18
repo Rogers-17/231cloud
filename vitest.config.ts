@@ -9,6 +9,11 @@ export default defineConfig({
         find: /^@231cloud\/ui\/(.*)$/,
         replacement: fileURLToPath(new URL('./packages/ui/src/$1', import.meta.url)),
       },
+      // apps/web's own `@/` imports (tsconfig paths in apps/web).
+      {
+        find: /^@\/(.*)$/,
+        replacement: fileURLToPath(new URL('./apps/web/src/$1', import.meta.url)),
+      },
     ],
   },
   test: {
