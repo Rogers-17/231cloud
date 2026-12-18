@@ -87,6 +87,7 @@ All settings are in `.env` (copied from `.env.example`). Development defaults us
 - **WinAggregator (payments, Phase 4):** `PAYMENT_MODE=test` needs a `wk_test_…` key and the webhook secret. Never put a `wk_live_…` key in a development `.env`.
 
 - **`SESSION_SECRET`:** the API refuses to start without one (≥ 32 characters). `pnpm db:start` (and so `pnpm dev`) writes a random one into `.env` the first time, replacing the placeholder; it never overwrites a real value. Changing it signs everyone out of CSRF (they sign in again).
+- **`SITES_DOMAIN` / `NEXT_PUBLIC_SITES_DOMAIN`:** the domain under which project addresses are shown (`site.231cloud.online`). Nothing is served there yet (Phase 2).
 - **Emails** are written as files to `.data/mail/*.eml` (`MAIL_DRIVER=file`); nothing is sent. Open the newest one to find a verification or reset link: the token is after `#token=`.
 
 Restart `pnpm dev` after editing `.env`.
@@ -115,6 +116,18 @@ curl.exe -i -b jar.txt http://localhost:4000/api/v1/organizations/PASTE-ORG-ID/m
 ```
 
 Another account asking for `PASTE-ORG-ID` gets `404 Organization not found.`
+
+Projects (signed in with `jar.txt`; an unconfirmed email is fine):
+
+```
+curl.exe -i -b jar.txt "http://localhost:4000/api/v1/organizations/PASTE-ORG-ID/project-slugs/availability?slug=admin"
+'{"name":"Test Bakery","slug":"test-bakery"}' | curl.exe -i -b jar.txt -H "Content-Type: application/json" -H "X-CSRF-Token: PASTE-CSRF-TOKEN" --data-binary "@-" http://localhost:4000/api/v1/organizations/PASTE-ORG-ID/projects
+curl.exe -i -b jar.txt http://localhost:4000/api/v1/organizations/PASTE-ORG-ID/projects
+'{"name":"Test Bakery and Cafe"}' | curl.exe -i -b jar.txt -X PATCH -H "Content-Type: application/json" -H "X-CSRF-Token: PASTE-CSRF-TOKEN" --data-binary "@-" http://localhost:4000/api/v1/projects/PASTE-PROJECT-ID
+curl.exe -i -b jar.txt -X DELETE -H "X-CSRF-Token: PASTE-CSRF-TOKEN" http://localhost:4000/api/v1/projects/PASTE-PROJECT-ID
+```
+
+The first call answers `available: false, reason: reserved`. After the delete, `test-bakery` is held 30 days: this organization can take it again, another one gets `409 SLUG_UNAVAILABLE`.
 
 ## 7. Troubleshooting
 

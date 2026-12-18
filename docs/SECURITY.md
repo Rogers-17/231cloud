@@ -60,6 +60,7 @@
 
 ## 4. Abuse prevention (phishing, malware, spam)
 Free hosting attracts phishing. One bad week can get the whole customer-sites domain blocklisted.
+- **Addresses (1.9, X-22):** lookalike and official-sounding site addresses are refused (231cloud, official, gov, bank, wallet, verify and our technical names). A deleted project's address is held 30 days so nobody can pick up its old links at once; a takedown address is never reused. The availability check is rate-limited (120 a minute) and says only "taken", never who has it.
 - **At publish:** heuristics for credential forms (password inputs posting off-site), brand impersonation keywords (banks, mobile money, Google/Microsoft/Facebook sign-in), obfuscated JS and known malware hashes. Hits are held for review instead of publishing.
 - **Reputation checks:** hostnames and outbound links checked against a free URL reputation source (Google Safe Browsing / Web Risk free tier: confirm terms and limits); no paid feed.
 - **New-account limits:** an unverified email can't publish. New accounts get lower publish and AI rates, and outbound form posts to unknown domains are held for review.
