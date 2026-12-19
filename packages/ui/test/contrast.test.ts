@@ -9,6 +9,9 @@ const TEXT: [fg: string, bg: string][] = [
   ['--muted-foreground', '--background'],
   ['--muted-foreground', '--muted'],
   ['--muted-foreground', '--card'],
+  // Group headings and hints in popovers, menus and the command menu.
+  ['--muted-foreground', '--popover'],
+  ['--muted-foreground', '--accent'],
   ['--primary-foreground', '--primary'],
   ['--secondary-foreground', '--secondary'],
   ['--accent-foreground', '--accent'],

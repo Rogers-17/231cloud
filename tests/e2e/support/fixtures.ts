@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 import { closeDb, createUser, type TestUser } from './db.ts';
@@ -64,8 +65,28 @@ export async function signInToDashboard(page: Page, user: TestUser): Promise<voi
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 }
 
+/**
+ * Waits for running CSS animations and transitions to end, such as a popover's 100 ms
+ * fade-in. axe measured half-transparent text as low contrast on fast CI machines. Endless
+ * animations (spinners, skeleton pulses) never end, so they are skipped.
+ */
+async function animationsSettled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const finite = document
+      .getAnimations()
+      .filter(
+        (animation) => animation.effect?.getComputedTiming().iterations !== Infinity,
+      );
+    // A cancelled animation rejects `finished`; that is settled too.
+    await Promise.all(
+      finite.map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
+
 /** WCAG 2.2 AA checks with axe; returns readable violations (empty when the page passes). */
 export async function accessibilityViolations(page: Page): Promise<string[]> {
+  await animationsSettled(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
