@@ -57,6 +57,7 @@ The API and worker restart when a file in their `src/` or in `packages/{config,c
 | `pnpm openapi` | Regenerates `docs/api/openapi.json` from the API routes. Run it after changing a route or contract schema and commit the result (a test fails while it is stale). With `pnpm dev` running, the same document is at `http://localhost:4000/api/v1/openapi.json` |
 | `pnpm test` | All tests. Starts its own throwaway PostgreSQL on a random port |
 | `pnpm test:e2e` | Browser tests (Playwright, installed Microsoft Edge) against the running app: start `pnpm dev` first. `E2E_BASE_URL=http://localhost:3001` points them at another server, such as a production build |
+| `pnpm test:e2e:run` | Browser tests against a **production build**, as CI runs them: starts the API (port 4100), worker and `next start` (port 3001), runs Playwright, stops them. Build first with `API_ORIGIN=http://127.0.0.1:4100` (§8). Works next to a running `pnpm dev` |
 | `pnpm lint` · `pnpm typecheck` · `pnpm format` · `pnpm format:check` | As named |
 | `pnpm build` | Production build of the web app (API and worker run from source) |
 
@@ -153,3 +154,26 @@ The first call answers `available: false, reason: reserved`. After the delete, `
 `pnpm test` runs Vitest across all packages. The global setup starts a temporary PostgreSQL (random port, folder in the system temp directory), applies migrations and installs pg-boss, then removes it after the run. Your development database is never touched.
 
 `pnpm test:e2e` runs the browser tests in `tests/e2e/` with the Microsoft Edge already installed on Windows (no browser download). Start `pnpm dev` first: the tests create accounts in the development database (`e2e-…@example.com`, names starting with "Sample:"; they stay there until `pnpm db:reset`) and read their emails from `.data/mail`. They also run axe accessibility checks (WCAG 2.2 AA) in light and dark, and fail on any console error or CSP violation. Reports and failure screenshots go to the system temp folder (`%TEMP%\231cloud-playwright`); open the last report with `pnpm exec playwright show-report %TEMP%\231cloud-playwright\report`.
+
+`pnpm test:e2e:run` (`scripts/e2e-run.ts`) runs the same tests against a production build without three terminals. Build with the API address it will use, then run:
+
+```
+$env:API_ORIGIN = 'http://127.0.0.1:4100'; pnpm build
+pnpm test:e2e:run
+```
+
+(Git Bash: `API_ORIGIN=http://127.0.0.1:4100 pnpm build`.) It refuses to start if port 3001 or 4100 is taken (change them with `E2E_WEB_PORT`, `E2E_API_PORT`), stops everything it started when the tests end, and keeps the server logs in `%TEMP%\231cloud-e2e`. Extra arguments go to Playwright: `pnpm test:e2e:run tests/e2e/projects.spec.ts`. Only this way runs `tests/e2e/budgets.spec.ts`, which fails when the sign-in page or the dashboard loads more JavaScript than its ceiling (X-23); with `next dev` those tests are skipped.
+
+### CI (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request and on demand (**Actions → CI → Run workflow**). Three jobs on Linux, side by side:
+
+| Job | Runs | Reproduce locally |
+|---|---|---|
+| Format, lint, types, audit | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm audit --prod --audit-level high` | the same commands |
+| Unit and integration tests | `pnpm test` (its own throwaway PostgreSQL, as locally) | `pnpm test` |
+| Browser tests (production build) | `pnpm db:start`, `pnpm db:migrate`, the build above, `pnpm test:e2e:run` on Chromium | §8 above (Edge instead of Chromium) |
+
+It needs no secrets: the run creates its own `.env` with a generated database password and session secret. When the browser job fails, the run page has an **e2e-report** download (Playwright report, traces, screenshots, server and PostgreSQL logs; kept 7 days). Open the report with `pnpm exec playwright show-report <unzipped folder>/231cloud-playwright/report`. CI runs Node from `.nvmrc`, so a failure that doesn't happen locally may be a Node version difference, or a file name whose upper/lower case differs from an import (Linux is case-sensitive, Windows isn't).
+
+Dependabot (`.github/dependabot.yml`) opens pull requests for GitHub Actions updates weekly and npm updates monthly, grouped, for packages at least 3 days old.

@@ -84,7 +84,7 @@ Outbound fetches go through one HTTP client that resolves DNS first and refuses 
 - Least-privilege IAM per service (the worker may write `d/*`; the API may write `uploads/quarantine/*` only).
 - S3 buckets private, Block Public Access on, CloudFront Origin Access Control, versioning on, encryption on, lifecycle rules for previews and quarantine.
 - RDS encrypted, private subnets, TLS required, automated backups + point-in-time recovery (7–35 days).
-- Dependency scanning (`pnpm audit`, Dependabot/Renovate), lockfile committed, CI pinned actions, container image scanning.
+- Dependency scanning (`pnpm audit`, Dependabot/Renovate), lockfile committed, CI pinned actions, container image scanning. **As built (1.10, X-23):** CI fails on high or critical advisories in production dependencies (`pnpm audit --prod --audit-level high`); `pnpm install --frozen-lockfile`; pnpm runs only the install scripts listed in `allowBuilds` (each reviewed); every action pinned to a full commit SHA, only GitHub's own actions plus `pnpm/action-setup`; workflow token `contents: read` only, checkout without stored credentials, no `pull_request_target`, **no repository secrets** (each run generates its own database password and session secret); Dependabot for actions (weekly) and npm (monthly, 3-day cool-down). Container image scanning comes with the images (2.3).
 - Logs: no passwords, tokens, cookies, full payment payloads or prompts containing personal data at info level.
 
 ## 8. Reliability

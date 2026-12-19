@@ -35,6 +35,7 @@
 | SES production access (out of sandbox) | Email verification at scale | not started | 1–2 days |
 | URL reputation (Google Safe Browsing / Web Risk free tier) terms | Abuse checks | not started | days |
 | WhatsApp Business app (free) on an existing number | Support | not started | 1 day |
+| GitHub Actions minutes (free plan, private repository: 2,000 Linux minutes a month; spending limit kept at $0 so runs stop rather than bill, X-23) | CI | ✅ in use from 1.10; about 15 minutes per push (estimate, measure on the first runs) | — |
 | Legal entity, business registration, tax registration | Live payments, invoices | unknown | weeks |
 | `.lr` registry route (Liberian incorporation or local trademark + local admin contact required per registrars; ~US$105–258/yr via resellers) | P2 only | research | unknown |
 

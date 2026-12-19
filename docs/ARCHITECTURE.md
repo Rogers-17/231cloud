@@ -208,7 +208,7 @@ stateDiagram-v2
 | staging | AWS, separate account | WinAggregator sandbox | real, low caps | reseller sandbox/OT&E |
 | production | AWS, separate account | live (after owner approval) | real | live |
 
-GitHub Actions: lint, typecheck, unit + integration tests (portable PostgreSQL started by the test setup), build, Playwright E2E against the local stack, dependency audit, `terraform plan` on PRs. Deploys to staging on merge, and to production on a manual approval. Database migrations run as a separate step before the new version starts. Migrations are forward-only and backward-compatible with the running version.
+GitHub Actions (built in 1.10, X-23; `.github/workflows/ci.yml`): format, lint, typecheck and dependency audit; unit + integration tests (portable PostgreSQL started by the test setup); a production build of the web app with Playwright E2E against the local stack (API, worker, `next start`, portable PostgreSQL) and JavaScript budget checks. Linux runners, read-only token, no secrets, actions pinned by commit SHA. Still to come (Phase 2, from 2.3): `terraform plan` on PRs, container images, GitHub OIDC to AWS. Deploys to staging on merge, and to production on a manual approval. Database migrations run as a separate step before the new version starts. Migrations are forward-only and backward-compatible with the running version.
 
 ## 13. Observability
 
