@@ -1,0 +1,24 @@
+# Dependency update pull requests (X-23). Rogers reviews and merges them; delete this file to
+# switch them off. Security alerts are turned on separately in Settings → Code security.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm # pnpm workspace: Dependabot reads pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3 # pnpm refuses packages under a day old (minimumReleaseAge)
+    open-pull-requests-limit: 5
+    groups:
+      dependencies:
+        patterns: ['*']
